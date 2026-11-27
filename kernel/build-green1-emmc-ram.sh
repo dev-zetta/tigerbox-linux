@@ -8,9 +8,15 @@ output=$(realpath -m "${1:?Pass an output directory}")
 root_probe=${TIGERBOX_ROOT_PROBE:-0}
 armbian_boot=${TIGERBOX_ARMBIAN_BOOT:-0}
 persistent_boot=${TIGERBOX_PERSISTENT_BOOT:-0}
+led_test=${TIGERBOX_LED_TEST:-0}
 [[ "$root_probe" == 0 || "$root_probe" == 1 ]]
 [[ "$armbian_boot" == 0 || "$armbian_boot" == 1 ]]
 [[ "$persistent_boot" == 0 || "$persistent_boot" == 1 ]]
+[[ "$led_test" == 0 || "$led_test" == 1 ]]
+if [[ "$led_test" == 1 && "$persistent_boot" != 1 ]]; then
+    printf 'TIGERBOX_LED_TEST requires TIGERBOX_PERSISTENT_BOOT=1\n' >&2
+    exit 1
+fi
 if [[ "$persistent_boot" == 1 ]]; then armbian_boot=1; fi
 if [[ "$armbian_boot" == 1 ]]; then root_probe=1; fi
 test "$(git -C "$source_tree" rev-parse HEAD)" = 8a5430519119dd31a8e4df435eef82d8704f09ef
@@ -75,6 +81,9 @@ if [[ "$root_probe" == 1 ]]; then
     "$source_tree/scripts/config" --file "$output/.config" --enable CMDLINE_PARTITION --enable EXT4_FS
     if [[ "$armbian_boot" == 1 ]]; then
         feature_symbols=(OVERLAY_FS SHMEM TMPFS TMPFS_XATTR CGROUPS CGROUP_PIDS FHANDLE EPOLL SIGNALFD TIMERFD EVENTFD UNIX98_PTYS INOTIFY_USER NET UNIX INET NETDEVICES IP_MULTICAST PACKET DNOTIFY POSIX_MQUEUE ADVISE_SYSCALLS MEMBARRIER MULTIUSER NAMESPACES UTS_NS IPC_NS PID_NS NET_NS SYSCTL PROC_SYSCTL FILE_LOCKING)
+        if [[ "$led_test" == 1 ]]; then
+            feature_symbols+=(SECCOMP SECCOMP_FILTER NEW_LEDS LEDS_CLASS LEDS_GPIO GPIO_CDEV)
+        fi
         for symbol in "${feature_symbols[@]}"; do
             "$source_tree/scripts/config" --file "$output/.config" --enable "$symbol"
         done
@@ -84,6 +93,9 @@ if [[ "$root_probe" == 1 ]]; then
         tail_dts="$here/dts/green1-root-probe-tail.dts"
     fi
     cat "$here/dts/green1-emmc.preprocessed.dts" "$tail_dts" >"$output/green1-root-probe.dts"
+    if [[ "$led_test" == 1 ]]; then
+        cat "$here/dts/green1-leds-tail.dts" >>"$output/green1-root-probe.dts"
+    fi
     board_dts="$output/green1-root-probe.dts"
 else
     board_dts="$here/dts/green1-emmc.preprocessed.dts"

@@ -1,6 +1,6 @@
 # TigerBox Linux
 
-This repository tracks the TigerBox Touch 1231 Linux port, tested hardware, boot sources, and compact evidence. Green1 now cold boots Armbian 26.2.1 on Linux 6.6.89 from its eMMC through factory-signed U-Boot, with a USB shell, readable upright LCD text, and a writable ext4 root. See [the current Green1 test record](docs/green1-armbian-boot.md) and [the earlier diagnostic boot record](docs/green1-emmc-diagnostic.md) for exact artifacts and remaining limits.
+This repository tracks the TigerBox Touch 1231 Linux port, tested hardware, boot sources, and compact evidence. Green1 cold booted Armbian 26.2.1 on Linux 6.6.89 from its eMMC through factory-signed U-Boot, with a USB shell, readable upright LCD text, and a writable ext4 root. A v12 LED and seccomp image has since been written and read back; its physical boot result is pending. See [the Armbian boot record](docs/green1-armbian-boot.md), [the first-login and service record](docs/green1-first-login-services.md), and [the earlier diagnostic boot record](docs/green1-emmc-diagnostic.md) for exact artifacts and limits.
 
 The [device inventory](devices/README.md) is keyed by eMMC CID, with a separate row for a photographed V5 board that has not been matched to a CID. The [revision matrix](hardware/REVISIONS.md) records confirmed differences and leaves V3/V4 details open until a board is inspected. [Photos and chip inventory](hardware/photos/v5/PCB-INVENTORY.md) preserve the original V5 evidence.
 
@@ -16,7 +16,8 @@ GitHub Actions [validates the device table and tested artifacts](.github/workflo
 | LCD console | Readable and upright after cold boot | 480×800 scanout with console rotation 1; [operator photo](docs/evidence/green1-armbian-v11-banner-lcd.jpg) |
 | USB console | Working CDC ACM diagnostic shell on Green1 | [Cold-boot capture](docs/evidence/green1-armbian-v11-cold-boot.txt) |
 | eMMC access | Writable ext4 root mounted from `/dev/mmcblk0p2` | [CID, partition, and image readback](docs/evidence/green1-armbian-v11-cold-boot.txt) |
-| Armbian userspace | systemd PID 1, `multi-user.target` and `graphical.target` active, persistent journal | [Service capture](docs/evidence/green1-armbian-v11-services.txt); unsupported board services still fail |
+| Armbian userspace | v11 systemd PID 1, `multi-user.target` and `graphical.target` active, persistent journal; no failed units after live service fixes | [Service capture](docs/evidence/green1-armbian-v11-services.txt) and [service fixes](docs/green1-first-login-services.md) |
+| LEDs and time | v12 boot pending; Chrony active, NTP unsynchronized without network; host UTC saved with fake-hwclock | [First-login and service record](docs/green1-first-login-services.md) |
 | Wi-Fi, audio, touch, UI | Not yet qualified for this Linux image | Track each feature per board revision and CID |
 
 ## Working rule

@@ -1,0 +1,20 @@
+/ {
+ leds {
+  compatible = "gpio-leds";
+  led-red {
+   label = "green1:red";
+   gpios = <&gpio2 25 0>;
+   default-state = "keep";
+  };
+  led-green {
+   label = "green1:green";
+   gpios = <&gpio0 28 0>;
+   default-state = "keep";
+  };
+  led-blue {
+   label = "green1:blue";
+   gpios = <&gpio0 27 0>;
+   default-state = "keep";
+  };
+ };
+};
