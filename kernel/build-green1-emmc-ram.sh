@@ -5,6 +5,8 @@ here=$(cd -- "$(dirname -- "$0")" && pwd)
 source_tree=$(realpath "${TIGERBOX_KERNEL_SOURCE:?Set TIGERBOX_KERNEL_SOURCE to the pinned 6.6 source tree}")
 busybox=$(realpath "${TIGERBOX_STATIC_BUSYBOX:?Set TIGERBOX_STATIC_BUSYBOX to a static ARM BusyBox}")
 output=$(realpath -m "${1:?Pass an output directory}")
+root_probe=${TIGERBOX_ROOT_PROBE:-0}
+[[ "$root_probe" == 0 || "$root_probe" == 1 ]]
 test "$(git -C "$source_tree" rev-parse HEAD)" = 8a5430519119dd31a8e4df435eef82d8704f09ef
 test "$(sha256sum "$busybox" | cut -d' ' -f1)" = 0a58280553462be5d8064f510a8abceef2610fb549d82f52027bcfc9cbdf9d1d
 case ${TIGERBOX_SOURCE_PROFILE:-patched} in
@@ -54,6 +56,13 @@ EOF
 cp "$here/config/green1-emmc-ram.config" "$output/.config"
 "$source_tree/scripts/config" --file "$output/.config" --set-str INITRAMFS_SOURCE "$manifest" \
     --set-str LOCALVERSION "${TIGERBOX_EMMC_VERSION:--tigerbox-emmc-test}"
+if [[ "$root_probe" == 1 ]]; then
+    "$source_tree/scripts/config" --file "$output/.config" --enable CMDLINE_PARTITION --enable EXT4_FS
+    cat "$here/dts/green1-emmc.preprocessed.dts" "$here/dts/green1-root-probe-tail.dts" >"$output/green1-root-probe.dts"
+    board_dts="$output/green1-root-probe.dts"
+else
+    board_dts="$here/dts/green1-emmc.preprocessed.dts"
+fi
 export ARCH=arm CROSS_COMPILE="${CROSS_COMPILE:-arm-none-eabi-}" LOCALVERSION=
 export KBUILD_BUILD_USER=tigerbox KBUILD_BUILD_HOST=armv7-builder KBUILD_BUILD_VERSION=1
 export KBUILD_BUILD_TIMESTAMP='Thu Nov 26 00:00:00 UTC 2026'
@@ -61,6 +70,11 @@ make -C "$source_tree" O="$output" olddefconfig
 for symbol in BLOCK MMC MMC_BLOCK MMC_DW MMC_DW_ROCKCHIP DEVTMPFS_MOUNT PARTITION_ADVANCED MSDOS_PARTITION EFI_PARTITION; do
     grep -qx "CONFIG_$symbol=y" "$output/.config"
 done
+if [[ "$root_probe" == 1 ]]; then
+    for symbol in CMDLINE_PARTITION EXT4_FS; do
+        grep -qx "CONFIG_$symbol=y" "$output/.config"
+    done
+fi
 make -C "$source_tree" O="$output" -j"${JOBS:-16}" zImage Image scripts_dtc
-"$output/scripts/dtc/dtc" -I dts -O dtb -o "$output/green1-emmc.dtb" "$here/dts/green1-emmc.preprocessed.dts"
+"$output/scripts/dtc/dtc" -I dts -O dtb -o "$output/green1-emmc.dtb" "$board_dts"
 sha256sum "$output/arch/arm/boot/zImage" "$output/arch/arm/boot/Image" "$output/green1-emmc.dtb"

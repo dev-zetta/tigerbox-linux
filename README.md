@@ -1,6 +1,6 @@
 # TigerBox Linux
 
-This repository tracks the TigerBox Touch 1231 Linux port, tested hardware, boot sources, and compact evidence. Green1 now cold boots Linux 6.6.89 from its eMMC through factory-signed U-Boot, with a USB shell, visible LCD text, and read-only access to its eMMC. See [the current Green1 test record](docs/green1-emmc-diagnostic.md) and [the earlier boot record](docs/green1-cold-boot.md) for the exact artifacts and remaining limits.
+This repository tracks the TigerBox Touch 1231 Linux port, tested hardware, boot sources, and compact evidence. Green1 now cold boots Linux 6.6.89 from its eMMC through factory-signed U-Boot, with a USB shell, readable upright LCD text, and read-only access to its eMMC. See [the current Green1 test record](docs/green1-emmc-diagnostic.md) and [the earlier boot record](docs/green1-cold-boot.md) for the exact artifacts and remaining limits.
 
 The [device inventory](devices/README.md) is keyed by eMMC CID, with a separate row for a photographed V5 board that has not been matched to a CID. The [revision matrix](hardware/REVISIONS.md) records confirmed differences and leaves V3/V4 details open until a board is inspected. [Photos and chip inventory](hardware/photos/v5/PCB-INVENTORY.md) preserve the original V5 evidence.
 
@@ -13,7 +13,7 @@ GitHub Actions [validates the device table and tested artifacts](.github/workflo
 | Area | Status | Evidence or next gate |
 | --- | --- | --- |
 | Signed boot chain | Green1 cold boots Linux 6.6.89 from eMMC | [Current cold boot record](docs/green1-emmc-diagnostic.md) |
-| LCD console | Readable and upright in RAM; text visible after current cold boot | 480×800 scanout with console rotation 1; operator observation recorded separately |
+| LCD console | Readable and upright in RAM and after current cold boot | 480×800 scanout with console rotation 1; operator confirmed both |
 | USB console | Working CDC ACM shell on Green1 | [Current cold boot capture](boot/green1/emmc-access/green1-cold-emmc-access-console.txt) |
 | eMMC access | Green1 cold kernel exposes `mmcblk0` and exact CID with `force_ro=1` | [eMMC access record](docs/green1-emmc-diagnostic.md); bounded read passed with zero written sectors |
 | Armbian userspace | Root filesystem is on eMMC but is not mounted by this image | Add partition mapping, ext4, and read-only root mount before enabling writes |

@@ -1,0 +1,34 @@
+ram-test#
+/bin/sh: ram-test#: not found
+ram-test#
+ram-test#
+ram-test#
+ram-test# ram-t
+/bin/sh: ram-t: not found
+ram-test#
+ram-test# r
+/bin/sh: r: not found
+ram-test#
+ram-test# r
+/bin/sh: r: not found
+ram-test#
+ram-test# ra^
+/bin/sh: ra^: not found
+ram-test#
+ram-test# printf '%s\n' 'TB_3867237_2095869378198432_BEGIN'; if [ "$(cat /sys/cl
+
+ass/block/mmcblk0/device/cid)" = 15010038475446345206f710fe168895 ] && [ "$(cat
+
+/sys/block/mmcblk0/force_ro)" = 1 ]; then echo GREEN1_ID_AND_RO_OK; cat /sys/blo
+
+ck/mmcblk0/stat; dd if=/dev/mmcblk0 bs=512 skip=32770 count=1 2>/dev/null | od -
+
+An -tx1 -j56 -N2; cat /sys/block/mmcblk0/stat; else echo ID_OR_RO_MISMATCH; fi;
+
+printf '%s\n' 'TB_3867237_2095869378198432_END'
+TB_3867237_2095869378198432_BEGIN
+GREEN1_ID_AND_RO_OK
+       2        0       16        2        0        0        0        0        0        0        2        0        0        0        0        0        0
+ 53 ef
+       3        0       24        9        0        0        0        0        0       10        9        0        0        0        0        0        0
+TB_3867237_2095869378198432_END

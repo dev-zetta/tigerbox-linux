@@ -33,6 +33,7 @@ jobs:
             boot/green1/emmc-access/factory-clock-win0-rotate1.dtb \
             boot/green1/emmc-access/build-green1-resource-stub.py \
             boot/green1/emmc-access/green1-cold-emmc-access-console.txt \
+            boot/green1/emmc-access/green1-cold-emmc-signature.txt \
             boot/green1/emmc-access/README.md \
             boot/green1/green1-resource-stub-4m.img \
             boot/green1/green1-resource-stub-layout.json \

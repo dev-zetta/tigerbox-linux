@@ -1,0 +1,5 @@
+/ {
+ chosen {
+  bootargs = "console=tty0 console=ttyS2,115200n8 rdinit=/init maxcpus=1 clk_ignore_unused consoleblank=0 cma=8M fbcon=rotate:1 blkdevparts=mmcblk0:16M@0(boot),-(armbian)";
+ };
+};
