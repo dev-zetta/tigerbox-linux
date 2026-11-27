@@ -14,6 +14,7 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 BOOT = ROOT / "boot/green1"
 EMMC = BOOT / "emmc-access"
+ARMBIAN = BOOT / "armbian-v11"
 PHOTOS = ROOT / "hardware/photos/v5"
 TESTED_RESOURCE_SHA256 = "efc98e1f422851558e987106766f62a9e157f6da11e0f1cfb94fd3543edcf82c"
 TESTED_UIMAGE_SHA256 = "8b6be53d5eb40b6a7ad4f61f1002744706729c6c50d036df34986a0bfbed3b54"
@@ -103,10 +104,48 @@ def check_emmc_rebuild() -> None:
             assert (target / name).read_bytes() == (EMMC / name).read_bytes(), name
 
 
+def check_armbian_image() -> None:
+    prefix = "green1-armbian-v11-tail"
+    manifest = json.loads((ARMBIAN / f"{prefix}.json").read_text())
+    resource = (ARMBIAN / f"{prefix}.resource-4m.img").read_bytes()
+    tail = (ARMBIAN / f"{prefix}.tail-8m.img").read_bytes()
+    patch = (ARMBIAN / f"{prefix}.patch-sector-512.bin").read_bytes()
+    kernel = (ARMBIAN / "kernel-zImage").read_bytes()
+    dtb = (ARMBIAN / "green1.dtb").read_bytes()
+    old_resource = (EMMC / "green1-resource-stub-4m.img").read_bytes()
+    assert manifest["target_emmc_cid"] == "15010038475446345206f710fe168895"
+    assert len(resource) == len(old_resource) == 4 * 1024 * 1024
+    assert len(tail) == 8 * 1024 * 1024 and len(patch) == 512
+    assert digest(resource) == manifest["new_resource_sha256"] == "b6584c19b0b76be8974462af10c895b1d85a959d39cbd54ed081ce876d74b002"
+    assert digest(tail) == manifest["tail_sha256"] == "32d3151084f25997d91070bda31ba02d7e7ca424cded57f69e224bd1c36b628b"
+    assert digest(kernel) == manifest["kernel_zimage_sha256"]
+    assert digest(dtb) == manifest["dtb_sha256"]
+    assert digest(patch) == manifest["patch_sector_sha256"]
+    assert manifest["patch_physical_lba"] == 24581
+    assert resource[5 * 512:6 * 512] == patch
+    assert resource[:5 * 512] == old_resource[:5 * 512]
+    assert resource[6 * 512:] == old_resource[6 * 512:]
+    uimage = tail[:manifest["kernel_sectors"] * 512]
+    magic, header_crc, _, size, _, _, data_crc, *_ = struct.unpack(">7I4B32s", uimage[:64])
+    assert magic == 0x27051956 and size == len(kernel)
+    assert uimage[64:64 + size] == kernel
+    assert zlib.crc32(uimage[64:64 + size]) & 0xFFFFFFFF == data_crc
+    assert zlib.crc32(uimage[:4] + bytes(4) + uimage[8:64]) & 0xFFFFFFFF == header_crc
+    dtb_offset = manifest["kernel_sectors"] * 512
+    assert tail[dtb_offset:dtb_offset + len(dtb)] == dtb
+    assert manifest["dtb_physical_lba"] == manifest["tail_physical_lba"] + manifest["kernel_sectors"]
+    with tempfile.TemporaryDirectory(prefix="tigerbox-armbian-tail-check-") as directory:
+        output = Path(directory) / prefix
+        subprocess.run(["python3", str(EMMC / "build-armbian-tail.py"), str(ARMBIAN / "kernel-zImage"), str(ARMBIAN / "green1.dtb"), str(output)], check=True, stdout=subprocess.DEVNULL)
+        for suffix in ("json", "resource-4m.img", "tail-8m.img", "patch-sector-512.bin"):
+            assert output.with_suffix(f".{suffix}").read_bytes() == (ARMBIAN / f"{prefix}.{suffix}").read_bytes(), suffix
+
+
 if __name__ == "__main__":
     check_photos()
     check_boot_image()
     check_emmc_image()
     check_rebuild()
     check_emmc_rebuild()
-    print("Photo, both resource images, kernel, DTB, and rebuild checks passed")
+    check_armbian_image()
+    print("Photo, diagnostic resources, and Green1 Armbian cold-boot image checks passed")

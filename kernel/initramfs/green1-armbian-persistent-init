@@ -1,0 +1,74 @@
+#!/bin/busybox sh
+export PATH=/bin
+/bin/busybox --install -s /bin
+
+mount -t proc proc /proc || exit 1
+mount -t sysfs sysfs /sys || exit 1
+mount -t devtmpfs devtmpfs /dev || exit 1
+
+stop() {
+    printf 'Green1 persistent boot stopped: %s\n' "$*" >/dev/tty1 2>/dev/null || true
+    while [ ! -c /dev/ttyGS0 ]; do sleep 1; done
+    while :; do
+        setsid -c sh -c 'printf "Green1 persistent boot stopped: %s\n" "$*"; exec sh -i' sh "$@" </dev/ttyGS0 >/dev/ttyGS0 2>&1
+        sleep 1
+    done
+}
+
+disk=/sys/block/mmcblk0
+root_device=/dev/mmcblk0p2
+for attempt in $(seq 1 20); do
+    [ -b "$root_device" ] && break
+    sleep 1
+done
+[ -b "$root_device" ] || stop 'eMMC root partition did not appear'
+[ "$(cat "$disk/device/cid")" = 15010038475446345206f710fe168895 ] || stop 'Unexpected eMMC CID'
+[ "$(cat "$disk/size")" = 15269888 ] || stop 'Unexpected eMMC capacity'
+[ "$(cat "$disk/mmcblk0p2/start")" = 32768 ] || stop 'Unexpected Armbian root start'
+[ "$(cat "$disk/mmcblk0p2/size")" = 15220736 ] || stop 'Unexpected Armbian root length'
+[ "$(cat "$disk/mmcblk0p3/start")" = 15253504 ] || stop 'Unexpected reserved boot-region start'
+[ "$(cat "$disk/mmcblk0p3/size")" = 16384 ] || stop 'Unexpected reserved boot-region length'
+fs_uuid=$(dd if="$root_device" bs=512 skip=2 count=1 2>/dev/null |
+    dd bs=1 skip=104 count=16 2>/dev/null | hexdump -v -e '1/1 "%02x"')
+[ "$fs_uuid" = f62d9d2cb89346f9aa32e88eb95437ee ] || stop 'Unexpected Armbian filesystem UUID'
+
+echo 0 >"$disk/force_ro" || stop 'Could not release eMMC write guard'
+blockdev --setrw /dev/mmcblk0 || stop 'Could not make eMMC writable'
+blockdev --setrw "$root_device" || stop 'Could not make root partition writable'
+[ "$(blockdev --getro /dev/mmcblk0)" = 0 ] && [ "$(blockdev --getro "$root_device")" = 0 ] || stop 'eMMC remains read-only'
+mount -t ext4 -o rw,noatime "$root_device" /newroot || stop 'Could not mount Armbian read-write'
+[ -x /newroot/usr/lib/systemd/systemd ] || stop 'Armbian systemd is missing'
+
+mkdir -p /newroot/var/log/journal /newroot/etc/systemd/journald.conf.d /newroot/var/log/tigerbox
+cat >/newroot/etc/systemd/journald.conf.d/99-tigerbox-persistent.conf <<'EOF'
+[Journal]
+Storage=persistent
+SystemMaxUse=32M
+RuntimeMaxUse=8M
+SyncIntervalSec=5s
+EOF
+mkdir -p /newroot/etc/systemd/system/sysinit.target.wants
+cat >/newroot/etc/systemd/system/tigerbox-usb-debug.service <<'EOF'
+[Unit]
+Description=Green1 early USB diagnostic shell
+DefaultDependencies=no
+After=systemd-udevd.service
+
+[Service]
+Type=simple
+ExecStart=/bin/sh -c 'while [ ! -c /dev/ttyGS0 ]; do sleep 1; done; while :; do /bin/sh -i </dev/ttyGS0 >/dev/ttyGS0 2>&1; sleep 1; done'
+Restart=always
+RestartSec=1
+EOF
+ln -sf ../tigerbox-usb-debug.service /newroot/etc/systemd/system/sysinit.target.wants/tigerbox-usb-debug.service
+printf 'CID=%s\nKERNEL=%s\nROOT=%s\n' "$(cat "$disk/device/cid")" "$(uname -r)" "$root_device" >/newroot/var/log/tigerbox/boot-identity.txt
+dmesg >/newroot/var/log/tigerbox/early-kmsg.txt || stop 'Could not save early kernel log'
+sync
+printf 'Green1 Armbian eMMC root mounted writable; boot logs will persist.\n' >/dev/tty1
+
+for directory in proc sys dev; do
+    mount --move "/$directory" "/newroot/$directory" || stop "Could not move $directory mount"
+done
+chroot /newroot /bin/sh -c 'cat /dev/kmsg >>/var/log/tigerbox/boot-kmsg.txt' >/dev/null 2>&1 &
+chroot /newroot /bin/sh -c 'while :; do sleep 5; sync; done' >/dev/null 2>&1 &
+exec switch_root /newroot /usr/lib/systemd/systemd

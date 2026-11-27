@@ -1,0 +1,18 @@
+
+
+printf '%s\n' 'TB_3973430_2102503488085718_BEGIN'; uname -r; printf "CID="; cat /sys/class/block/mmcblk0/device/cid; printf "PID1="; cat /proc/1/comm; printf "ROOT="; mount | grep " on / "; printf "P2="; cat /sys/class/block/mmcblk0/mmcblk0p2/start /sys/class/block/mmcblk0/mmcblk0p2/size; printf "P3="; cat /sys/class/block/mmcblk0/mmcblk0p3/start /sys/class/block/mmcblk0/mmcblk0p3/size; printf "RESOURCE_SHA="; dd if=/dev/mmcblk0 bs=4096 skip=3072 count=1024 2>/dev/null | sha256sum; printf "TAIL_SHA="; dd if=/dev/mmcblk0 bs=4096 skip=1906688 count=2048 2>/dev/null | sha256sum; df -h /; printf '%s\n' 'TB_3973430_2102503488085718_END'
+
+# # TB_3973430_2102503488085718_BEGIN
+6.6.89-tigerbox-armbian-persistent-v11
+CID=15010038475446345206f710fe168895
+PID1=systemd
+ROOT=/dev/mmcblk0p2 on / type ext4 (rw,noatime,errors=remount-ro,commit=600)
+P2=32768
+15220736
+P3=15253504
+16384
+RESOURCE_SHA=b6584c19b0b76be8974462af10c895b1d85a959d39cbd54ed081ce876d74b002  -
+TAIL_SHA=32d3151084f25997d91070bda31ba02d7e7ca424cded57f69e224bd1c36b628b  -
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/mmcblk0p2  7.2G  1.1G  5.8G  16% /
+TB_3973430_2102503488085718_END

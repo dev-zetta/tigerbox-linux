@@ -17,6 +17,9 @@
 .ifndef DTB_SECTORS
 .equ DTB_SECTORS, 0
 .endif
+.ifndef DTB_LOAD_ADDRESS
+.equ DTB_LOAD_ADDRESS, 0x64300000
+.endif
 
 _start:
     push {r4-r8, lr}
@@ -32,7 +35,7 @@ _start:
     bne kernel_read_error
 
     ldr r0, dtb_lba_word
-    ldr r1, =0x64300000           /* separate DTB buffer */
+    ldr r1, =DTB_LOAD_ADDRESS     /* separate DTB buffer */
     ldr r2, =DTB_SECTORS
     blx r4
     cmp r0, #0
@@ -43,7 +46,7 @@ _start:
     ldr r2, =0x56190527           /* U-Boot legacy image magic, little endian */
     cmp r1, r2
     bne kernel_magic_error
-    ldr r0, =0x64300000
+    ldr r0, =DTB_LOAD_ADDRESS
     ldr r1, [r0]
     ldr r2, =0xedfe0dd0           /* FDT magic, little endian */
     cmp r1, r2
@@ -86,7 +89,11 @@ dtb_magic_error:
 bootm_name:     .asciz "bootm"
 kernel_address: .asciz "0x64000000"
 no_initrd:      .asciz "-"
+.if DTB_LOAD_ADDRESS == 0x64800000
+dtb_address:    .asciz "0x64800000"
+.else
 dtb_address:    .asciz "0x64300000"
+.endif
 .align 2
 kernel_lba_word: .word KERNEL_LBA
 dtb_lba_word:    .word DTB_LBA

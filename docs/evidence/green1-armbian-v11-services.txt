@@ -1,0 +1,14 @@
+
+
+printf '%s\n' 'TB_3973464_2102534537111221_BEGIN'; printf "MULTI="; systemctl is-active multi-user.target; printf "GRAPHICAL="; systemctl is-active graphical.target; printf "RESOLVED="; systemctl is-active systemd-resolved; printf "USB_DEBUG="; systemctl is-active tigerbox-usb-debug; printf "USB_GETTY="; systemctl is-enabled serial-getty@ttyGS0; printf "SCRUB="; systemctl is-enabled e2scrub_reap; printf "JOBS="; systemctl list-jobs --no-pager | tail -2; printf "PERSISTENT_JOURNAL="; du -sh /var/log/journal; printf '%s\n' 'TB_3973464_2102534537111221_END'
+
+# # TB_3973464_2102534537111221_BEGIN
+MULTI=active
+GRAPHICAL=active
+RESOLVED=active
+USB_DEBUG=active
+USB_GETTY=masked
+SCRUB=disabled
+JOBS=No jobs running.
+PERSISTENT_JOURNAL=8.1M	/var/log/journal
+TB_3973464_2102534537111221_END

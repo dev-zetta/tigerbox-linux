@@ -6,7 +6,13 @@ source_tree=$(realpath "${TIGERBOX_KERNEL_SOURCE:?Set TIGERBOX_KERNEL_SOURCE to 
 busybox=$(realpath "${TIGERBOX_STATIC_BUSYBOX:?Set TIGERBOX_STATIC_BUSYBOX to a static ARM BusyBox}")
 output=$(realpath -m "${1:?Pass an output directory}")
 root_probe=${TIGERBOX_ROOT_PROBE:-0}
+armbian_boot=${TIGERBOX_ARMBIAN_BOOT:-0}
+persistent_boot=${TIGERBOX_PERSISTENT_BOOT:-0}
 [[ "$root_probe" == 0 || "$root_probe" == 1 ]]
+[[ "$armbian_boot" == 0 || "$armbian_boot" == 1 ]]
+[[ "$persistent_boot" == 0 || "$persistent_boot" == 1 ]]
+if [[ "$persistent_boot" == 1 ]]; then armbian_boot=1; fi
+if [[ "$armbian_boot" == 1 ]]; then root_probe=1; fi
 test "$(git -C "$source_tree" rev-parse HEAD)" = 8a5430519119dd31a8e4df435eef82d8704f09ef
 test "$(sha256sum "$busybox" | cut -d' ' -f1)" = 0a58280553462be5d8064f510a8abceef2610fb549d82f52027bcfc9cbdf9d1d
 case ${TIGERBOX_SOURCE_PROFILE:-patched} in
@@ -29,6 +35,9 @@ esac
 
 mkdir -p "$output"
 manifest="$output/initramfs.list"
+init_script="$here/initramfs/green1-emmc-init"
+if [[ "$armbian_boot" == 1 ]]; then init_script="$here/initramfs/green1-armbian-init"; fi
+if [[ "$persistent_boot" == 1 ]]; then init_script="$here/initramfs/green1-armbian-persistent-init"; fi
 cat >"$manifest" <<EOF
 dir /bin 0755 0 0
 dir /dev 0755 0 0
@@ -38,7 +47,7 @@ dir /tmp 1777 0 0
 nod /dev/console 0600 0 0 c 5 1
 nod /dev/null 0666 0 0 c 1 3
 file /bin/busybox $busybox 0755 0 0
-file /init $here/initramfs/green1-emmc-init 0755 0 0
+file /init $init_script 0755 0 0
 slink /bin/sh busybox 0777 0 0
 slink /bin/mount busybox 0777 0 0
 slink /bin/uname busybox 0777 0 0
@@ -52,13 +61,29 @@ slink /bin/id busybox 0777 0 0
 slink /bin/ps busybox 0777 0 0
 file /bin/usb-console $here/initramfs/usb-console-emmc 0755 0 0
 EOF
+if [[ "$armbian_boot" == 1 ]]; then
+    cat >>"$manifest" <<EOF
+dir /run 0755 0 0
+dir /newroot 0755 0 0
+EOF
+fi
 
 cp "$here/config/green1-emmc-ram.config" "$output/.config"
 "$source_tree/scripts/config" --file "$output/.config" --set-str INITRAMFS_SOURCE "$manifest" \
     --set-str LOCALVERSION "${TIGERBOX_EMMC_VERSION:--tigerbox-emmc-test}"
 if [[ "$root_probe" == 1 ]]; then
     "$source_tree/scripts/config" --file "$output/.config" --enable CMDLINE_PARTITION --enable EXT4_FS
-    cat "$here/dts/green1-emmc.preprocessed.dts" "$here/dts/green1-root-probe-tail.dts" >"$output/green1-root-probe.dts"
+    if [[ "$armbian_boot" == 1 ]]; then
+        feature_symbols=(OVERLAY_FS SHMEM TMPFS TMPFS_XATTR CGROUPS CGROUP_PIDS FHANDLE EPOLL SIGNALFD TIMERFD EVENTFD UNIX98_PTYS INOTIFY_USER NET UNIX INET NETDEVICES IP_MULTICAST PACKET DNOTIFY POSIX_MQUEUE ADVISE_SYSCALLS MEMBARRIER MULTIUSER NAMESPACES UTS_NS IPC_NS PID_NS NET_NS SYSCTL PROC_SYSCTL FILE_LOCKING)
+        for symbol in "${feature_symbols[@]}"; do
+            "$source_tree/scripts/config" --file "$output/.config" --enable "$symbol"
+        done
+        tail_dts="$here/dts/green1-armbian-ram-tail.dts"
+        if [[ "$persistent_boot" == 1 ]]; then tail_dts="$here/dts/green1-armbian-persistent-tail.dts"; fi
+    else
+        tail_dts="$here/dts/green1-root-probe-tail.dts"
+    fi
+    cat "$here/dts/green1-emmc.preprocessed.dts" "$tail_dts" >"$output/green1-root-probe.dts"
     board_dts="$output/green1-root-probe.dts"
 else
     board_dts="$here/dts/green1-emmc.preprocessed.dts"
@@ -72,6 +97,11 @@ for symbol in BLOCK MMC MMC_BLOCK MMC_DW MMC_DW_ROCKCHIP DEVTMPFS_MOUNT PARTITIO
 done
 if [[ "$root_probe" == 1 ]]; then
     for symbol in CMDLINE_PARTITION EXT4_FS; do
+        grep -qx "CONFIG_$symbol=y" "$output/.config"
+    done
+fi
+if [[ "$armbian_boot" == 1 ]]; then
+    for symbol in "${feature_symbols[@]}"; do
         grep -qx "CONFIG_$symbol=y" "$output/.config"
     done
 fi

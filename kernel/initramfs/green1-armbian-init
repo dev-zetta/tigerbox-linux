@@ -1,0 +1,62 @@
+#!/bin/busybox sh
+export PATH=/bin
+/bin/busybox --install -s /bin
+
+mount -t proc proc /proc || exit 1
+mount -t sysfs sysfs /sys || exit 1
+mount -t devtmpfs devtmpfs /dev || exit 1
+
+stop() {
+    printf 'TigerBox Armbian RAM boot stopped: %s\n' "$*" >/dev/tty1 2>/dev/null || true
+    while [ ! -c /dev/ttyGS0 ]; do sleep 1; done
+    while :; do
+        setsid -c sh -c 'printf "TigerBox Armbian RAM boot stopped: %s\n" "$*"; exec sh -i' sh "$@" </dev/ttyGS0 >/dev/ttyGS0 2>&1
+        sleep 1
+    done
+}
+
+disk=/sys/block/mmcblk0
+root_device=/dev/mmcblk0p2
+for attempt in $(seq 1 20); do
+    [ -b "$root_device" ] && break
+    sleep 1
+done
+[ -b "$root_device" ] || stop 'eMMC root partition did not appear'
+[ "$(cat "$disk/device/cid")" = 15010038475446345206f710fe168895 ] || stop 'Unexpected eMMC CID'
+[ "$(cat "$disk/size")" = 15269888 ] || stop 'Unexpected eMMC capacity'
+[ "$(cat "$disk/mmcblk0p2/start")" = 32768 ] || stop 'Unexpected Armbian root start'
+[ "$(cat "$disk/mmcblk0p2/size")" = 15220736 ] || stop 'Unexpected Armbian root length'
+[ "$(cat "$disk/mmcblk0p3/start")" = 15253504 ] || stop 'Unexpected reserved boot-region start'
+[ "$(cat "$disk/mmcblk0p3/size")" = 16384 ] || stop 'Unexpected reserved boot-region length'
+echo 1 >"$disk/force_ro" || stop 'Could not set eMMC software read-only guard'
+blockdev --setro "$root_device" || stop 'Could not make root partition read-only'
+[ "$(blockdev --getro /dev/mmcblk0)" = 1 ] && [ "$(blockdev --getro "$root_device")" = 1 ] || stop 'Read-only block guard failed'
+fs_uuid=$(dd if="$root_device" bs=512 skip=2 count=1 2>/dev/null |
+    dd bs=1 skip=104 count=16 2>/dev/null | hexdump -v -e '1/1 "%02x"')
+[ "$fs_uuid" = f62d9d2cb89346f9aa32e88eb95437ee ] || stop 'Unexpected Armbian filesystem UUID'
+
+mount -t tmpfs -o mode=0755,size=28m tmpfs /run || stop 'Could not mount RAM workspace'
+mkdir -p /run/tigerbox-root/lower /run/tigerbox-root/upper /run/tigerbox-root/work /newroot
+mount -t ext4 -o ro,noload "$root_device" /run/tigerbox-root/lower || stop 'Could not mount Armbian read-only'
+mount -t overlay -o lowerdir=/run/tigerbox-root/lower,upperdir=/run/tigerbox-root/upper,workdir=/run/tigerbox-root/work overlay /newroot || stop 'Could not mount RAM overlay'
+[ -x /newroot/usr/lib/systemd/systemd ] || stop 'Armbian systemd is missing'
+
+printf '# Green1 RAM test: eMMC root remains read-only.\n' >/newroot/etc/fstab
+printf 'Green1 Armbian RAM test; eMMC read-only, writable state in RAM.\n' >/newroot/etc/issue
+mkdir -p /newroot/etc/systemd/system
+cat >/newroot/etc/systemd/system/tigerbox-ram.target <<'EOF'
+[Unit]
+Description=TigerBox Armbian RAM boot test
+Requires=basic.target
+After=basic.target
+Wants=getty@tty1.service
+AllowIsolate=yes
+EOF
+printf 'CID=%s\nROOT=%s\nUUID=%s\n' "$(cat "$disk/device/cid")" "$root_device" "$fs_uuid" >/run/tigerbox-ram-test.txt
+printf 'Green1 Armbian root mounted read-only; starting systemd from RAM overlay.\n' >/dev/tty1
+
+for directory in proc sys dev run; do
+    mount --move "/$directory" "/newroot/$directory" || stop "Could not move $directory mount"
+done
+chroot /newroot /bin/sh -c 'while :; do /bin/sh -i </dev/ttyGS0 >/dev/ttyGS0 2>&1; sleep 1; done' >/dev/null 2>&1 &
+exec switch_root /newroot /usr/lib/systemd/systemd --unit=tigerbox-ram.target

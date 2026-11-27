@@ -1,0 +1,22 @@
+
+
+printf '%s\n' 'TB_3975689_2103070874676707_BEGIN'; uname -r; cat /sys/class/block/mmcblk0/device/cid; mount | grep " on / "; systemctl --failed --no-pager --plain; systemctl list-jobs --no-pager; printf '%s\n' 'TB_3975689_2103070874676707_END'
+
+# # TB_3975689_2103070874676707_BEGIN
+6.6.89-tigerbox-armbian-persistent-v11
+15010038475446345206f710fe168895
+/dev/mmcblk0p2 on / type ext4 (rw,noatime,errors=remount-ro,commit=600)
+UNIT                      LOAD   ACTIVE SUB    DESCRIPTION
+session-c1.scope          loaded failed failed Session c1 of User root
+session-c2.scope          loaded failed failed Session c2 of User root
+session-c3.scope          loaded failed failed Session c3 of User root
+armbian-led-state.service loaded failed failed Armbian leds state
+chrony.service            loaded failed failed chrony, an NTP client/server
+e2scrub_reap.service      loaded failed failed Remove Stale Online ext4 Metadat…
+
+LOAD   = Reflects whether the unit definition was properly loaded.
+ACTIVE = The high-level unit activation state, i.e. generalization of SUB.
+SUB    = The low-level unit activation state, values depend on unit type.
+6 loaded units listed.
+No jobs running.
+TB_3975689_2103070874676707_END

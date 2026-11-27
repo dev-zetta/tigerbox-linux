@@ -1,0 +1,110 @@
+ram-test# ^[[6n
+/bin/sh: ram-test#: not found
+ram-test#
+ram-test# printf '%s\n' 'TB_3964050_2100564005353024_BEGIN'; chroot /mnt/armbian
+ /usr/bin/journalctl --directory=/var/log/journal --no-pager -n 100 -o short-mon
+otonic 2>&1; printf "JOURNAL_EXIT=%s\n" "$?"; printf '%s\n' 'TB_3964050_21005640
+05353024_END'
+TB_3964050_2100564005353024_BEGIN
+[  148.220355] rk3128-box systemd[1]: [0;1;31m[0;1;39m[0;1;31mFailed to start systemd-resolved.service - Network Name Resolution.[0m
+[  148.287915] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.065s CPU time.
+[  148.299278] rk3128-box systemd[1]: systemd-resolved.service: Scheduled restart job, restart counter is at 48.
+[  148.301527] rk3128-box systemd[1]: Stopped systemd-resolved.service - Network Name Resolution.
+[  148.337817] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.065s CPU time.
+[  148.359334] rk3128-box systemd[1]: Starting systemd-resolved.service - Network Name Resolution...
+[  149.009106] rk3128-box systemd-resolved[652]: Positive Trust Anchors:
+[  149.029029] rk3128-box systemd-resolved[652]: . IN DS 20326 8 2 e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d
+[  149.030318] rk3128-box systemd-resolved[652]: . IN DS 38696 8 2 683d2d0acb8c9b712a1948b27f741219298d0a450d612c483af444a4c0fb2b16
+[  149.031506] rk3128-box systemd-resolved[652]: Negative trust anchors: home.arpa 10.in-addr.arpa 16.172.in-addr.arpa 17.172.in-addr.arpa 18.172.in-addr.arpa 19.172.in-addr.arpa 20.172.in-addr.arpa 21.172.in-addr.arpa 22.172.in-addr.arpa 23.172.in-addr.arpa 24.172.in-addr.arpa 25.172.in-addr.arpa 26.172.in-addr.arpa 27.172.in-addr.arpa 28.172.in-addr.arpa 29.172.in-addr.arpa 30.172.in-addr.arpa 31.172.in-addr.arpa 170.0.0.192.in-addr.arpa 171.0.0.192.in-addr.arpa 168.192.in-addr.arpa d.f.ip6.arpa ipv4only.arpa corp home internal intranet lan local private test
+[  150.402745] rk3128-box systemd-resolved[652]: Using system hostname 'rk3128-box'.
+[  150.417970] rk3128-box systemd-resolved[652]: [0;1;31m[0;1;39m[0;1;31mFailed to listen on UDP socket 127.0.0.53:53: Protocol not available[0m
+[  150.419616] rk3128-box systemd-resolved[652]: [0;1;31m[0;1;39m[0;1;31mFailed to start manager: Protocol not available[0m
+[  150.471755] rk3128-box systemd[1]: [0;1;39m[0;1;31m[0;1;39msystemd-resolved.service: Main process exited, code=exited, status=1/FAILURE[0m
+[  150.474699] rk3128-box systemd[1]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185msystemd-resolved.service: Failed with result 'exit-code'.[0m
+[  150.476879] rk3128-box systemd[1]: [0;1;31m[0;1;39m[0;1;31mFailed to start systemd-resolved.service - Network Name Resolution.[0m
+[  150.538693] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.070s CPU time.
+[  150.549313] rk3128-box systemd[1]: systemd-resolved.service: Scheduled restart job, restart counter is at 49.
+[  150.551467] rk3128-box systemd[1]: Stopped systemd-resolved.service - Network Name Resolution.
+[  150.597468] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.070s CPU time.
+[  150.608826] rk3128-box systemd[1]: Starting systemd-resolved.service - Network Name Resolution...
+[  151.227493] rk3128-box systemd-resolved[656]: Positive Trust Anchors:
+[  151.230546] rk3128-box systemd-resolved[656]: . IN DS 20326 8 2 e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d
+[  151.231660] rk3128-box systemd-resolved[656]: . IN DS 38696 8 2 683d2d0acb8c9b712a1948b27f741219298d0a450d612c483af444a4c0fb2b16
+[  151.232685] rk3128-box systemd-resolved[656]: Negative trust anchors: home.arpa 10.in-addr.arpa 16.172.in-addr.arpa 17.172.in-addr.arpa 18.172.in-addr.arpa 19.172.in-addr.arpa 20.172.in-addr.arpa 21.172.in-addr.arpa 22.172.in-addr.arpa 23.172.in-addr.arpa 24.172.in-addr.arpa 25.172.in-addr.arpa 26.172.in-addr.arpa 27.172.in-addr.arpa 28.172.in-addr.arpa 29.172.in-addr.arpa 30.172.in-addr.arpa 31.172.in-addr.arpa 170.0.0.192.in-addr.arpa 171.0.0.192.in-addr.arpa 168.192.in-addr.arpa d.f.ip6.arpa ipv4only.arpa corp home internal intranet lan local private test
+[  152.665120] rk3128-box systemd-resolved[656]: Using system hostname 'rk3128-box'.
+[  152.678720] rk3128-box systemd-resolved[656]: [0;1;31m[0;1;39m[0;1;31mFailed to listen on UDP socket 127.0.0.53:53: Protocol not available[0m
+[  152.687365] rk3128-box systemd-resolved[656]: [0;1;31m[0;1;39m[0;1;31mFailed to start manager: Protocol not available[0m
+[  152.729021] rk3128-box systemd[1]: [0;1;39m[0;1;31m[0;1;39msystemd-resolved.service: Main process exited, code=exited, status=1/FAILURE[0m
+[  152.736625] rk3128-box systemd[1]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185msystemd-resolved.service: Failed with result 'exit-code'.[0m
+[  152.738132] rk3128-box systemd[1]: [0;1;31m[0;1;39m[0;1;31mFailed to start systemd-resolved.service - Network Name Resolution.[0m
+[  152.797897] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.067s CPU time.
+[  152.809248] rk3128-box systemd[1]: systemd-resolved.service: Scheduled restart job, restart counter is at 50.
+[  152.811488] rk3128-box systemd[1]: Stopped systemd-resolved.service - Network Name Resolution.
+[  152.847819] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.067s CPU time.
+[  152.869327] rk3128-box systemd[1]: Starting systemd-resolved.service - Network Name Resolution...
+[  153.484770] rk3128-box systemd-resolved[661]: Positive Trust Anchors:
+[  153.488261] rk3128-box systemd-resolved[661]: . IN DS 20326 8 2 e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d
+[  153.497401] rk3128-box systemd-resolved[661]: . IN DS 38696 8 2 683d2d0acb8c9b712a1948b27f741219298d0a450d612c483af444a4c0fb2b16
+[  153.498528] rk3128-box systemd-resolved[661]: Negative trust anchors: home.arpa 10.in-addr.arpa 16.172.in-addr.arpa 17.172.in-addr.arpa 18.172.in-addr.arpa 19.172.in-addr.arpa 20.172.in-addr.arpa 21.172.in-addr.arpa 22.172.in-addr.arpa 23.172.in-addr.arpa 24.172.in-addr.arpa 25.172.in-addr.arpa 26.172.in-addr.arpa 27.172.in-addr.arpa 28.172.in-addr.arpa 29.172.in-addr.arpa 30.172.in-addr.arpa 31.172.in-addr.arpa 170.0.0.192.in-addr.arpa 171.0.0.192.in-addr.arpa 168.192.in-addr.arpa d.f.ip6.arpa ipv4only.arpa corp home internal intranet lan local private test
+[  154.931054] rk3128-box systemd-resolved[661]: Using system hostname 'rk3128-box'.
+[  154.948777] rk3128-box systemd-resolved[661]: [0;1;31m[0;1;39m[0;1;31mFailed to listen on UDP socket 127.0.0.53:53: Protocol not available[0m
+[  154.950057] rk3128-box systemd-resolved[661]: [0;1;31m[0;1;39m[0;1;31mFailed to start manager: Protocol not available[0m
+[  155.001584] rk3128-box systemd[1]: [0;1;39m[0;1;31m[0;1;39msystemd-resolved.service: Main process exited, code=exited, status=1/FAILURE[0m
+[  155.004514] rk3128-box systemd[1]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185msystemd-resolved.service: Failed with result 'exit-code'.[0m
+[  155.006655] rk3128-box systemd[1]: [0;1;31m[0;1;39m[0;1;31mFailed to start systemd-resolved.service - Network Name Resolution.[0m
+[  155.068693] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.088s CPU time.
+[  155.079322] rk3128-box systemd[1]: systemd-resolved.service: Scheduled restart job, restart counter is at 51.
+[  155.081500] rk3128-box systemd[1]: Stopped systemd-resolved.service - Network Name Resolution.
+[  155.127530] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.088s CPU time.
+[  155.138844] rk3128-box systemd[1]: Starting systemd-resolved.service - Network Name Resolution...
+[  155.755098] rk3128-box systemd-resolved[665]: Positive Trust Anchors:
+[  155.768417] rk3128-box systemd-resolved[665]: . IN DS 20326 8 2 e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d
+[  155.769636] rk3128-box systemd-resolved[665]: . IN DS 38696 8 2 683d2d0acb8c9b712a1948b27f741219298d0a450d612c483af444a4c0fb2b16
+[  155.770648] rk3128-box systemd-resolved[665]: Negative trust anchors: home.arpa 10.in-addr.arpa 16.172.in-addr.arpa 17.172.in-addr.arpa 18.172.in-addr.arpa 19.172.in-addr.arpa 20.172.in-addr.arpa 21.172.in-addr.arpa 22.172.in-addr.arpa 23.172.in-addr.arpa 24.172.in-addr.arpa 25.172.in-addr.arpa 26.172.in-addr.arpa 27.172.in-addr.arpa 28.172.in-addr.arpa 29.172.in-addr.arpa 30.172.in-addr.arpa 31.172.in-addr.arpa 170.0.0.192.in-addr.arpa 171.0.0.192.in-addr.arpa 168.192.in-addr.arpa d.f.ip6.arpa ipv4only.arpa corp home internal intranet lan local private test
+[  157.146133] rk3128-box systemd-resolved[665]: Using system hostname 'rk3128-box'.
+[  157.159064] rk3128-box systemd-resolved[665]: [0;1;31m[0;1;39m[0;1;31mFailed to listen on UDP socket 127.0.0.53:53: Protocol not available[0m
+[  157.167363] rk3128-box systemd-resolved[665]: [0;1;31m[0;1;39m[0;1;31mFailed to start manager: Protocol not available[0m
+[  157.229706] rk3128-box systemd[1]: [0;1;39m[0;1;31m[0;1;39msystemd-resolved.service: Main process exited, code=exited, status=1/FAILURE[0m
+[  157.237118] rk3128-box systemd[1]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185msystemd-resolved.service: Failed with result 'exit-code'.[0m
+[  157.238419] rk3128-box systemd[1]: [0;1;31m[0;1;39m[0;1;31mFailed to start systemd-resolved.service - Network Name Resolution.[0m
+[  157.298708] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.050s CPU time.
+[  157.309351] rk3128-box systemd[1]: systemd-resolved.service: Scheduled restart job, restart counter is at 52.
+[  157.311539] rk3128-box systemd[1]: Stopped systemd-resolved.service - Network Name Resolution.
+[  157.357388] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.050s CPU time.
+[  157.368822] rk3128-box systemd[1]: Starting systemd-resolved.service - Network Name Resolution...
+[  158.040033] rk3128-box systemd-resolved[668]: Positive Trust Anchors:
+[  158.047522] rk3128-box systemd-resolved[668]: . IN DS 20326 8 2 e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d
+[  158.048834] rk3128-box systemd-resolved[668]: . IN DS 38696 8 2 683d2d0acb8c9b712a1948b27f741219298d0a450d612c483af444a4c0fb2b16
+[  158.049857] rk3128-box systemd-resolved[668]: Negative trust anchors: home.arpa 10.in-addr.arpa 16.172.in-addr.arpa 17.172.in-addr.arpa 18.172.in-addr.arpa 19.172.in-addr.arpa 20.172.in-addr.arpa 21.172.in-addr.arpa 22.172.in-addr.arpa 23.172.in-addr.arpa 24.172.in-addr.arpa 25.172.in-addr.arpa 26.172.in-addr.arpa 27.172.in-addr.arpa 28.172.in-addr.arpa 29.172.in-addr.arpa 30.172.in-addr.arpa 31.172.in-addr.arpa 170.0.0.192.in-addr.arpa 171.0.0.192.in-addr.arpa 168.192.in-addr.arpa d.f.ip6.arpa ipv4only.arpa corp home internal intranet lan local private test
+[  159.422324] rk3128-box systemd-resolved[668]: Using system hostname 'rk3128-box'.
+[  159.437396] rk3128-box systemd-resolved[668]: [0;1;31m[0;1;39m[0;1;31mFailed to listen on UDP socket 127.0.0.53:53: Protocol not available[0m
+[  159.438828] rk3128-box systemd-resolved[668]: [0;1;31m[0;1;39m[0;1;31mFailed to start manager: Protocol not available[0m
+[  159.490328] rk3128-box systemd[1]: [0;1;39m[0;1;31m[0;1;39msystemd-resolved.service: Main process exited, code=exited, status=1/FAILURE[0m
+[  159.493471] rk3128-box systemd[1]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185msystemd-resolved.service: Failed with result 'exit-code'.[0m
+[  159.494795] rk3128-box systemd[1]: [0;1;31m[0;1;39m[0;1;31mFailed to start systemd-resolved.service - Network Name Resolution.[0m
+[  159.558719] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.067s CPU time.
+[  159.569399] rk3128-box systemd[1]: systemd-resolved.service: Scheduled restart job, restart counter is at 53.
+[  159.571569] rk3128-box systemd[1]: Stopped systemd-resolved.service - Network Name Resolution.
+[  159.617462] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.067s CPU time.
+[  159.628782] rk3128-box systemd[1]: Starting systemd-resolved.service - Network Name Resolution...
+[  160.284363] rk3128-box systemd-resolved[673]: Positive Trust Anchors:
+[  160.319068] rk3128-box systemd-resolved[673]: . IN DS 20326 8 2 e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d
+[  160.320318] rk3128-box systemd-resolved[673]: . IN DS 38696 8 2 683d2d0acb8c9b712a1948b27f741219298d0a450d612c483af444a4c0fb2b16
+[  160.321341] rk3128-box systemd-resolved[673]: Negative trust anchors: home.arpa 10.in-addr.arpa 16.172.in-addr.arpa 17.172.in-addr.arpa 18.172.in-addr.arpa 19.172.in-addr.arpa 20.172.in-addr.arpa 21.172.in-addr.arpa 22.172.in-addr.arpa 23.172.in-addr.arpa 24.172.in-addr.arpa 25.172.in-addr.arpa 26.172.in-addr.arpa 27.172.in-addr.arpa 28.172.in-addr.arpa 29.172.in-addr.arpa 30.172.in-addr.arpa 31.172.in-addr.arpa 170.0.0.192.in-addr.arpa 171.0.0.192.in-addr.arpa 168.192.in-addr.arpa d.f.ip6.arpa ipv4only.arpa corp home internal intranet lan local private test
+[  161.667799] rk3128-box systemd-resolved[673]: Using system hostname 'rk3128-box'.
+[  161.687384] rk3128-box systemd-resolved[673]: [0;1;31m[0;1;39m[0;1;31mFailed to listen on UDP socket 127.0.0.53:53: Protocol not available[0m
+[  161.688858] rk3128-box systemd-resolved[673]: [0;1;31m[0;1;39m[0;1;31mFailed to start manager: Protocol not available[0m
+[  161.753282] rk3128-box systemd[1]: [0;1;39m[0;1;31m[0;1;39msystemd-resolved.service: Main process exited, code=exited, status=1/FAILURE[0m
+[  161.756170] rk3128-box systemd[1]: [0;1;38;5;185m[0;1;39m[0;1;38;5;185msystemd-resolved.service: Failed with result 'exit-code'.[0m
+[  161.758332] rk3128-box systemd[1]: [0;1;31m[0;1;39m[0;1;31mFailed to start systemd-resolved.service - Network Name Resolution.[0m
+[  161.818701] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.062s CPU time.
+[  161.829544] rk3128-box systemd[1]: systemd-resolved.service: Scheduled restart job, restart counter is at 54.
+[  161.831704] rk3128-box systemd[1]: Stopped systemd-resolved.service - Network Name Resolution.
+[  161.877446] rk3128-box systemd[1]: systemd-resolved.service: Consumed 2.062s CPU time.
+[  161.888789] rk3128-box systemd[1]: Starting systemd-resolved.service - Network Name Resolution...
+[  162.504601] rk3128-box systemd-resolved[677]: Positive Trust Anchors:
+[  162.508058] rk3128-box systemd-resolved[677]: . IN DS 20326 8 2 e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d
+[  162.509483] rk3128-box systemd-resolved[677]: . IN DS 38696 8 2 683d2d0acb8c9b712a1948b27f741219298d0a450d612c483af444a4c0fb2b16
+[  162.517404] rk3128-box systemd-resolved[677]: Negative trust anchors: home.arpa 10.in-addr.arpa 16.172.in-addr.arpa 17.172.in-addr.arpa 18.172.in-addr.arpa 19.172.in-addr.arpa 20.172.in-addr.arpa 21.172.in-addr.arpa 22.172.in-addr.arpa 23.172.in-addr.arpa 24.172.in-addr.arpa 25.172.in-addr.arpa 26.172.in-addr.arpa 27.172.in-addr.arpa 28.172.in-addr.arpa 29.172.in-addr.arpa 30.172.in-addr.arpa 31.172.in-addr.arpa 170.0.0.192.in-addr.arpa 171.0.0.192.in-addr.arpa 168.192.in-addr.arpa d.f.ip6.arpa ipv4only.arpa corp home internal intranet lan local private test
+JOURNAL_EXIT=0
+TB_3964050_2100564005353024_END

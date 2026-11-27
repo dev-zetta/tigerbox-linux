@@ -1,0 +1,65 @@
+
+
+printf '%s\n' 'TB_3925418_2098549636694530_BEGIN'; systemctl --no-pager --full status systemd-journald.service systemd-udevd.service; dmesg | tail -35; printf '%s\n' 'TB_3925418_2098549636694530_END'
+
+# # TB_3925418_2098549636694530_BEGIN
+[0;1;31m×[0m systemd-journald.service - Journal Service
+     Loaded: loaded (]8;;file://rk3128-box/lib/systemd/system/systemd-journald.service/lib/systemd/system/systemd-journald.service]8;;; static[0;1;32m[0m)
+    Drop-In: /usr/lib/systemd/system/systemd-journald.service.d
+             └─]8;;file://rk3128-box/usr/lib/systemd/system/systemd-journald.service.d/override.confoverride.conf]8;;
+     Active: [0;1;31mfailed[0m (Result: exit-code) since Thu 2025-06-26 14:58:49 UTC; 1min 11s ago
+TriggeredBy: [0;1;31m×[0m systemd-journald-dev-log.socket
+             ○ systemd-journald-audit.socket
+             [0;1;31m×[0m systemd-journald.socket
+       Docs: ]8;;man:systemd-journald.service(8)man:systemd-journald.service(8)]8;;
+             ]8;;man:journald.conf(5)man:journald.conf(5)]8;;
+   Main PID: 126 (code=exited, status=1/FAILURE)
+        CPU: 140ms
+[0;1;31mFailed to get boot id: No such file or directory[0m
+
+[0;1;31m×[0m systemd-udevd.service - Rule-based Manager for Device Events and Files
+     Loaded: loaded (]8;;file://rk3128-box/lib/systemd/system/systemd-udevd.service/lib/systemd/system/systemd-udevd.service]8;;; static[0;1;32m[0m)
+     Active: [0;1;31mfailed[0m (Result: exit-code) since Thu 2025-06-26 14:58:51 UTC; 1min 9s ago
+TriggeredBy: [0;1;31m×[0m systemd-udevd-control.socket
+             [0;1;31m×[0m systemd-udevd-kernel.socket
+       Docs: ]8;;man:systemd-udevd.service(8)man:systemd-udevd.service(8)]8;;
+             ]8;;man:udev(7)man:udev(7)]8;;
+   Main PID: 133 (code=exited, status=226/NAMESPACE)
+        CPU: 141ms
+[0;1;31mFailed to get boot id: No such file or directory[0m
+[   34.959815] Function entered at [<c00f6494>] from [<c00f6884>]
+[   34.970785] Function entered at [<c00f6884>] from [<c01a8050>]
+[   34.981748] Function entered at [<c01a8050>] from [<c00d0590>]
+[   34.992723] Function entered at [<c00d0590>] from [<c00d0fac>]
+[   35.003718] Function entered at [<c00d0fac>] from [<c00082a0>]
+[   35.014740] Exception stack(0xc133bfa8 to 0xc133bff0)
+[   35.025162] bfa0:                   00001000 00d47ba8 00000003 00d47ba8 00001000 00000001
+[   35.039250] bfc0: 00001000 00d47ba8 00001000 00000003 00001001 bedb2cb0 0045fd90 00000000
+[   35.053506] bfe0: 00000003 bedb2c10 b6eeb40b b6e64656
+[   38.094089] systemd[1]: dbus.service: Failed to set 'pids.max' attribute on '/system.slice/dbus.service' to '629145': Invalid argument
+[   38.127807] systemd[1]: Starting dbus.service - D-Bus System Message Bus...
+[   38.148320] (s-daemon)[591]: dbus.service: Failed to connect stdout to the journal socket, ignoring: Connection refused
+[   38.410173] systemd[1]: Started dbus.service - D-Bus System Message Bus.
+[   38.545720] systemd[1]: Created slice user.slice - User and Session Slice.
+[   38.568808] systemd[1]: modprobe@drm.service: Failed to set 'pids.max' attribute on '/system.slice/system-modprobe.slice/modprobe@drm.service' to '629145': Invalid argument
+[   38.610815] systemd[1]: Starting modprobe@drm.service - Load Kernel Module drm...
+[   38.629006] (modprobe)[592]: modprobe@drm.service: Failed to connect stdout to the journal socket, ignoring: Connection refused
+[   38.699233] systemd[1]: modprobe@drm.service: Deactivated successfully.
+[   38.717477] systemd[1]: Finished modprobe@drm.service - Load Kernel Module drm.
+[   38.742493] systemd[1]: systemd-logind.service: Failed to set 'pids.max' attribute on '/system.slice/systemd-logind.service' to '629145': Invalid argument
+[   38.777667] systemd[1]: systemd-logind.service: Failed to run 'start' task: No such file or directory
+[   38.837427] (modprobe)[593]: modprobe@drm.service: Failed to connect stdout to the journal socket, ignoring: Connection refused
+[   38.956221] (modprobe)[594]: modprobe@drm.service: Failed to connect stdout to the journal socket, ignoring: Connection refused
+[   39.074571] (modprobe)[595]: modprobe@drm.service: Failed to connect stdout to the journal socket, ignoring: Connection refused
+[   39.193252] (modprobe)[596]: modprobe@drm.service: Failed to connect stdout to the journal socket, ignoring: Connection refused
+[   39.313411] (modprobe)[597]: modprobe@drm.service: Failed to connect stdout to the journal socket, ignoring: Connection refused
+[   63.933612] systemd[1]: Reloading.
+[   67.704552] systemd[1]: init.scope: Failed to set 'pids.max' attribute on '/init.scope' to '629145': Invalid argument
+[   67.745267] systemd[1]: armbian-hardware-monitor.service: Failed to set 'pids.max' attribute on '/system.slice/armbian-hardware-monitor.service' to '629145': Invalid argument
+[   67.791039] systemd[1]: sys-kernel-config.mount: Failed to set 'pids.max' attribute on '/sys-kernel-config.mount' to '629145': Invalid argument
+[   67.835224] systemd[1]: sys-kernel-debug.mount: Failed to set 'pids.max' attribute on '/sys-kernel-debug.mount' to '629145': Invalid argument
+[   67.878891] systemd[1]: tigerbox-usb-debug.service: Failed to set 'pids.max' attribute on '/system.slice/tigerbox-usb-debug.service' to '629145': Invalid argument
+[   67.926192] systemd[1]: dbus.service: Failed to set 'pids.max' attribute on '/system.slice/dbus.service' to '629145': Invalid argument
+[   67.970889] systemd[1]: armbian-hardware-optimize.service: Failed to set 'pids.max' attribute on '/system.slice/armbian-hardware-optimize.service' to '629145': Invalid argument
+[   68.021279] systemd[1]: getty@tty1.service: Failed to set 'pids.max' attribute on '/system.slice/system-getty.slice/getty@tty1.service' to '629145': Invalid argument
+TB_3925418_2098549636694530_END

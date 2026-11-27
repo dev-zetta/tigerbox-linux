@@ -1,0 +1,94 @@
+ram-test#
+/bin/sh: ram-test#: not found
+ram-test#
+ram-test#
+ram-test#
+ram-test# ram-t^[[6n
+/bin/sh: ram-t^[[6n: not found
+ram-test#
+ram-test# printf '%s\n' 'TB_3964040_2100548239045570_BEGIN'; printf "IDENTITY=";
+ cat /mnt/armbian/var/log/tigerbox/boot-identity.txt; printf "LATEST_KMSG="; tai
+l -75 /mnt/armbian/var/log/tigerbox/boot-kmsg.txt; printf "JOURNAL_FILES="; ls -
+lh /mnt/armbian/var/log/journal/*/* 2>&1; printf '%s\n' 'TB_3964040_210054823904
+5570_END'
+TB_3964040_2100548239045570_BEGIN
+IDENTITY=CID=15010038475446345206f710fe168895
+KERNEL=6.6.89-tigerbox-armbian-persistent
+ROOT=/dev/mmcblk0p2
+LATEST_KMSG=6,193,3023935,-;rockchip-drm display-subsystem: [drm] run display error_event monitor
+ SUBSYSTEM=platform
+ DEVICE=+platform:display-subsystem
+4,194,3044101,-;clk: Not disabling unused clocks
+6,195,3064212,-;Freeing unused kernel image (initmem) memory: 1048K
+4,196,3081403,-;Kernel memory protection not selected by kernel config.
+6,197,3098816,-;Run /init as init process
+7,198,3113361,-;  with arguments:
+7,199,3113380,-;    /init
+7,200,3113399,-;  with environment:
+7,201,3113415,-;    HOME=/
+7,202,3113432,-;    TERM=linux
+7,203,3113449,-;    maxcpus=1
+6,204,3270496,-;EXT4-fs (mmcblk0p2): mounted filesystem f62d9d2c-b893-46f9-aa32-e88eb95437ee r/w with ordered data mode. Quota mode: disabled.
+30,205,4493338,-;systemd[1]: System time before build time, advancing clock.
+27,206,4554250,-;systemd[1]: Failed to find module 'autofs4'
+30,207,4610804,-;systemd[1]: systemd 252.39-1~deb12u1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified)
+30,208,4688906,-;systemd[1]: Detected architecture arm.
+30,209,4747987,-;systemd[1]: Hostname set to <rk3128-box>.
+30,210,4788452,-;systemd[1]: Initializing machine ID from random generator.
+4,211,4913670,-;systemd[1]: memfd_create() called without MFD_EXEC or MFD_NOEXEC_SEAL set
+5,212,7249448,-;random: crng init done
+30,213,8557342,-;systemd[1]: Queued start job for default target graphical.target.
+30,214,8595187,-;systemd[1]: Created slice system-modprobe.slice - Slice /system/modprobe.
+30,215,8654905,-;systemd[1]: Created slice system-serial\x5cx2dgetty.slice - Slice /system/serial-getty.
+30,216,8712419,-;systemd[1]: Created slice user.slice - User and Session Slice.
+30,217,8760656,-;systemd[1]: Started systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch.
+30,218,8831132,-;systemd[1]: Started systemd-ask-password-wall.path - Forward Password Requests to Wall Directory Watch.
+30,219,8901403,-;systemd[1]: proc-sys-fs-binfmt_misc.automount - Arbitrary Executable File Formats File System Automount Point was skipped because of an unmet condition check (ConditionPathExists=/proc/sys/fs/binfmt_misc).
+30,220,8958410,-;systemd[1]: Expecting device dev-ttyGS0.device - /dev/ttyGS0...
+30,221,9009864,-;systemd[1]: Expecting device dev-ttyS2.device - /dev/ttyS2...
+30,222,9060037,-;systemd[1]: Reached target cryptsetup.target - Local Encrypted Volumes.
+30,223,9110578,-;systemd[1]: Reached target integritysetup.target - Local Integrity Protected Volumes.
+30,224,9170956,-;systemd[1]: Reached target paths.target - Path Units.
+30,225,9220317,-;systemd[1]: Reached target remote-fs.target - Remote File Systems.
+30,226,9270059,-;systemd[1]: Reached target slices.target - Slice Units.
+30,227,9320555,-;systemd[1]: Reached target swap.target - Swaps.
+30,228,9370199,-;systemd[1]: Reached target time-set.target - System Time Set.
+30,229,9421587,-;systemd[1]: Reached target veritysetup.target - Local Verity Protected Volumes.
+30,230,9484832,-;systemd[1]: Listening on syslog.socket - Syslog Socket.
+30,231,9531496,-;systemd[1]: Listening on systemd-fsckd.socket - fsck to fsckd communication Socket.
+30,232,9580862,-;systemd[1]: Listening on systemd-initctl.socket - initctl Compatibility Named Pipe.
+30,233,9631310,-;systemd[1]: systemd-journald-audit.socket - Journal Audit Socket was skipped because of an unmet condition check (ConditionSecurity=audit).
+30,234,9669846,-;systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+30,235,9721832,-;systemd[1]: Listening on systemd-journald.socket - Journal Socket.
+30,236,9772376,-;systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+30,237,9831460,-;systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+30,238,9881698,-;systemd[1]: dev-hugepages.mount - Huge Pages File System was skipped because of an unmet condition check (ConditionPathExists=/sys/kernel/mm/hugepages).
+30,239,9929994,-;systemd[1]: Mounting dev-mqueue.mount - POSIX Message Queue File System...
+30,240,10020177,-;systemd[1]: Mounting sys-kernel-debug.mount - Kernel Debug File System...
+30,241,10100477,-;systemd[1]: sys-kernel-tracing.mount - Kernel Trace File System was skipped because of an unmet condition check (ConditionPathExists=/sys/kernel/tracing).
+30,242,10160582,-;systemd[1]: Starting fake-hwclock.service - Restore / save the current clock...
+30,243,10267597,-;systemd[1]: Starting keyboard-setup.service - Set the console keyboard layout...
+30,244,10340177,-;systemd[1]: kmod-static-nodes.service - Create List of Static Device Nodes was skipped because of an unmet condition check (ConditionFileNotEmpty=/lib/modules/6.6.89-tigerbox-armbian-persistent/modules.devname).
+30,245,10461285,-;systemd[1]: Starting modprobe@configfs.service - Load Kernel Module configfs...
+30,246,10562503,-;systemd[1]: Starting modprobe@dm_mod.service - Load Kernel Module dm_mod...
+30,247,10702339,-;systemd[1]: Starting modprobe@drm.service - Load Kernel Module drm...
+30,248,10822506,-;systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+30,249,10942315,-;systemd[1]: Starting modprobe@fuse.service - Load Kernel Module fuse...
+30,250,11065697,-;systemd[1]: Starting modprobe@loop.service - Load Kernel Module loop...
+30,251,11162278,-;systemd[1]: systemd-fsck-root.service - File System Check on Root Device was skipped because of an unmet condition check (ConditionPathIsReadWrite=!/).
+28,252,11244376,-;systemd[1]: systemd-journald.service: unit configures an IP firewall, but the local system does not support BPF/cgroup firewalling.
+28,253,11329405,-;systemd[1]: (This warning is only shown for the first unit using IP firewalling.)
+30,254,11380656,-;systemd[1]: Starting systemd-journald.service - Journal Service...
+30,255,11515729,-;systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+30,256,11691166,-;systemd[1]: Starting systemd-remount-fs.service - Remount Root and Kernel File Systems...
+30,257,11911841,-;systemd[1]: Starting systemd-udev-trigger.service - Coldplug All udev Devices...
+30,258,12206616,-;systemd[1]: Mounted dev-mqueue.mount - POSIX Message Queue File System.
+30,259,12343783,-;systemd[1]: Mounted sys-kernel-debug.mount - Kernel Debug File System.
+30,260,12446134,-;systemd[1]: Finished fake-hwclock.service - Restore / save the current clock.
+30,261,12523273,-;systemd[1]: modprobe@configfs.service: Deactivated successfully.
+30,262,12596683,-;systemd[1]: Finished modprobe@configfs.service - Load Kernel Module configfs.
+30,263,12712362,-;systemd[1]: Started systemd-journald.service - Journal Service.
+6,264,13040435,-;EXT4-fs (mmcblk0p2): re-mounted f62d9d2c-b893-46f9-aa32-e88eb95437ee r/w. Quota mode: disabled.
+46,265,13970179,-;systemd-journald[117]: Received client request to flush runtime journal.
+JOURNAL_FILES=-rw-r-----    1 0        0           4.0M Jun 26  2025 /mnt/armbian/var/log/journal/d281223de578453891437ee64d5ddb5f/system.journal
+TB_3964040_2100548239045570_END

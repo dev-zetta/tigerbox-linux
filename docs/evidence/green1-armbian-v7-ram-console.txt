@@ -1,0 +1,24 @@
+
+
+printf '%s\n' 'TB_3925409_2098539344918018_BEGIN'; printf "PID1="; cat /proc/1/comm; printf "ROOT_MOUNT="; grep " / " /proc/mounts; printf "LOWER_MOUNT="; grep "/run/tigerbox-root/lower " /proc/mounts; printf "CID="; cat /sys/class/block/mmcblk0/device/cid; printf "FORCE_RO="; cat /sys/block/mmcblk0/force_ro; printf "RO="; cat /sys/class/block/mmcblk0/ro; printf "WRITE_STAT="; cat /sys/class/block/mmcblk0/stat; printf "SERVICES="; systemctl is-active systemd-journald systemd-udevd tigerbox-usb-debug.servi# # ce; printf "OS="; cat /etc/os-release | head -6; printf "TAIL="; cat /sys/class/block/mmcblk0/mmcblk0p3/start; cat /sys/class/block/mmcblk0/mmcblk0p3/size; printf '%s\n' 'TB_3925409_2098539344918018_END'
+
+TB_3925409_2098539344918018_BEGIN
+PID1=systemd
+ROOT_MOUNT=overlay / overlay rw,relatime,lowerdir=/run/tigerbox-root/lower,upperdir=/run/tigerbox-root/upper,workdir=/run/tigerbox-root/work,uuid=on 0 0
+LOWER_MOUNT=/dev/mmcblk0p2 /run/tigerbox-root/lower ext4 ro,relatime,norecovery 0 0
+CID=15010038475446345206f710fe168895
+FORCE_RO=1
+RO=1
+WRITE_STAT=    1045      901    74450     6576        0        0        0        0        0        0     6576        0        0        0        0        0        0
+SERVICES=failed
+failed
+active
+OS=PRETTY_NAME="Armbian 26.2.1 bookworm"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+TAIL=15253504
+16384
+TB_3925409_2098539344918018_END

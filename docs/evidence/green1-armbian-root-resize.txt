@@ -1,0 +1,34 @@
+~ #
+sh: /: Permission denied
+~ #
+~ #
+~ #
+~ # ~ #
+sh: /: Permission denied
+~ #
+~ #
+~ #
+~ # ~ #
+sh: /: Permission denied
+~ #
+~ #
+~ #
+~ # ~ # ^[
+sh: /: Permission denied
+~ #
+~ # printf '%s\n' 'TB_3962205_2099689618574143_BEGIN'; mount -o bind /dev /newro
+ot/dev; mount -o bind /proc /newroot/proc; mount -o bind /sys /newroot/sys; chro
+ot /newroot /sbin/resize2fs /dev/mmcblk0p2 524288; result=$?; printf "RESIZE_EXI
+T=%s\n" "$result"; df -h /newroot; cat /sys/class/block/mmcblk0/stat; sync; prin
+tf '%s\n' 'TB_3962205_2099689618574143_END'
+TB_3962205_2099689618574143_BEGIN
+resize2fs 1.47.0 (5-Feb-2023)
+Filesystem at /dev/mmcblk0p2 is mounted on /; on-line resizing required
+old_desc_blocks = 1, new_desc_blocks = 1
+The filesystem on /dev/mmcblk0p2 is now 524288 (4k) blocks long.
+
+RESIZE_EXIT=0
+Filesystem                Size      Used Available Use% Mounted on
+/dev/mmcblk0p2            1.9G      1.0G    825.3M  56% /newroot
+     218      363     7586      429       51      301     3880      579        0        0     1039        0        0        0        0        6       30
+TB_3962205_2099689618574143_END
