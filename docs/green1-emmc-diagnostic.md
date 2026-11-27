@@ -1,0 +1,9 @@
+# Green1 eMMC diagnostic
+
+Green1 is the backed-up donor with eMMC CID `15010038475446345206f710fe168895`. Its signed U-Boot and resource image cold boot Linux 6.6.89 with a USB shell and upright LCD console. That tested image omits the MMC block driver, so the installed Armbian filesystem is not yet reachable from it.
+
+An earlier RAM-loaded Linux 6.6.89 image independently detected this CID and the partition beginning at LBA 32,768, mounted the Armbian ext4 filesystem read-only with journal replay disabled, and recorded zero eMMC sectors written. Its LCD was scrambled. The candidate in [kernel](../kernel/README.md) combines the proven eMMC controller settings with the now-working LCD clock and console orientation. It is not the byte-identical kernel from either earlier test.
+
+The next physical test uploads the candidate only to RAM through Rockchip MaskROM. Acceptance requires the expected CID, `/sys/block/mmcblk0/force_ro` equal to `1`, a readable upright LCD, an answering USB shell, and no increase in `/sys/block/mmcblk0/stat` written sectors after a bounded read. A successful build or USB enumeration alone is insufficient. Keep the exact image hashes and USB capture in the adjacent archive. Only after those checks should a new resource image be assembled, written to Green1 with readback, and tested by a full power-off cold boot.
+
+The current RAM-stage candidate has SHA-256 `9440b86d6221fb5c3174022a9f470b1a25b3208128bf557cc604a430411f8f04`; its embedded zImage is `84a0d5e8207153b54d66ce75518b4730e622eae5a4ed55d7fe1b6824370bd71f` and board DTB is `83322ed07c0319d6a847b01afe372d9b1400f485fee3b60471176d23ee3a9a33`. A separate, unflashed factory-shaped 4 MiB eMMC resource candidate fits at physical LBA 24,576 and has SHA-256 `96793ba00d97cd5275d1e4a2a3752682222e15fb75cd81ba5bac1ec821bde483`; it remains in the adjacent archive at `linux-6.18-ram-boot/evidence/emmc-2026-11-27/cold-candidate-v2`. Its presence does not establish a boot result.

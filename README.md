@@ -15,7 +15,7 @@ GitHub Actions [validates the device table and tested artifacts](.github/workflo
 | Signed boot chain | Green1 cold boots Linux 6.6.89 from eMMC | [Cold boot record](docs/green1-cold-boot.md) |
 | LCD console | Readable and upright on Green1 | 480×800 scanout with console rotation 1; operator confirmed after cold boot |
 | USB console | Working CDC ACM shell on Green1 | [Cold boot capture](boot/green1/green1-cold-emmc-boot-console.txt) |
-| Armbian userspace | Root filesystem is on eMMC but is not mounted by this image | Add eMMC support to the booted kernel and validate root mount |
+| Armbian userspace | Root filesystem is on eMMC but is not mounted by this image | [RAM eMMC diagnostic](docs/green1-emmc-diagnostic.md) is built; validate it on Green1 before a cold-boot update |
 | Wi-Fi, audio, touch, UI | Not yet qualified for this Linux image | Track each feature per board revision and CID |
 
 ## Working rule

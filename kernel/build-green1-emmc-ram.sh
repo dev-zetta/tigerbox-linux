@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+source_tree=$(realpath "${TIGERBOX_KERNEL_SOURCE:?Set TIGERBOX_KERNEL_SOURCE to the pinned 6.6 source tree}")
+busybox=$(realpath "${TIGERBOX_STATIC_BUSYBOX:?Set TIGERBOX_STATIC_BUSYBOX to a static ARM BusyBox}")
+output=$(realpath -m "${1:?Pass an output directory}")
+test "$(git -C "$source_tree" rev-parse HEAD)" = 8a5430519119dd31a8e4df435eef82d8704f09ef
+test "$(sha256sum "$busybox" | cut -d' ' -f1)" = 0a58280553462be5d8064f510a8abceef2610fb549d82f52027bcfc9cbdf9d1d
+for patch in panel-factory-reset-preamble rk3126-vop-win0-primary-tigerbox rk3128-vop-zero-dotclock rk312x-dpi-de-polarity; do
+    git -C "$source_tree" apply --reverse --check "$here/patches/$patch.patch"
+done
+
+mkdir -p "$output"
+manifest="$output/initramfs.list"
+cat >"$manifest" <<EOF
+dir /bin 0755 0 0
+dir /dev 0755 0 0
+dir /proc 0555 0 0
+dir /sys 0555 0 0
+dir /tmp 1777 0 0
+nod /dev/console 0600 0 0 c 5 1
+nod /dev/null 0666 0 0 c 1 3
+file /bin/busybox $busybox 0755 0 0
+file /init $here/initramfs/green1-emmc-init 0755 0 0
+slink /bin/sh busybox 0777 0 0
+slink /bin/mount busybox 0777 0 0
+slink /bin/uname busybox 0777 0 0
+slink /bin/tr busybox 0777 0 0
+slink /bin/sleep busybox 0777 0 0
+slink /bin/cat busybox 0777 0 0
+slink /bin/ls busybox 0777 0 0
+slink /bin/dmesg busybox 0777 0 0
+slink /bin/grep busybox 0777 0 0
+slink /bin/id busybox 0777 0 0
+slink /bin/ps busybox 0777 0 0
+file /bin/usb-console $here/initramfs/usb-console-emmc 0755 0 0
+EOF
+
+cp "$here/config/green1-emmc-ram.config" "$output/.config"
+"$source_tree/scripts/config" --file "$output/.config" --set-str INITRAMFS_SOURCE "$manifest"
+export ARCH=arm CROSS_COMPILE="${CROSS_COMPILE:-arm-none-eabi-}" LOCALVERSION=
+export KBUILD_BUILD_USER=tigerbox KBUILD_BUILD_HOST=armv7-builder KBUILD_BUILD_VERSION=1
+export KBUILD_BUILD_TIMESTAMP='Thu Nov 26 00:00:00 UTC 2026'
+make -C "$source_tree" O="$output" olddefconfig
+for symbol in BLOCK MMC MMC_BLOCK MMC_DW MMC_DW_ROCKCHIP DEVTMPFS_MOUNT PARTITION_ADVANCED MSDOS_PARTITION EFI_PARTITION; do
+    grep -qx "CONFIG_$symbol=y" "$output/.config"
+done
+make -C "$source_tree" O="$output" -j"${JOBS:-16}" zImage Image scripts_dtc
+"$output/scripts/dtc/dtc" -I dts -O dtb -o "$output/green1-emmc.dtb" "$here/dts/green1-emmc.preprocessed.dts"
+sha256sum "$output/arch/arm/boot/zImage" "$output/arch/arm/boot/Image" "$output/green1-emmc.dtb"

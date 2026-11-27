@@ -1,0 +1,45 @@
+#!/bin/busybox sh
+export PATH=/bin HOME=/ PS1='ram-test# '
+
+mount -t proc -o nosuid,nodev,noexec proc /proc
+mount -t sysfs -o nosuid,nodev,noexec sysfs /sys
+mount -t devtmpfs -o nosuid devtmpfs /dev
+
+guard_emmc() {
+    for second in 1 2 3 4 5 6 7 8 9 10; do
+        if [ -w /sys/block/mmcblk0/force_ro ]; then
+            echo 1 >/sys/block/mmcblk0/force_ro
+            return
+        fi
+        sleep 1
+    done
+}
+
+guard_emmc &
+
+serve_console() {
+    terminal=$1
+    shift
+    while [ ! -c "$terminal" ]; do
+        sleep 1
+    done
+
+    while :; do
+        /bin/busybox setsid "$@" /bin/sh -c '
+            echo "TigerBox Green1 eMMC diagnostic: entered initramfs"
+            uname -a
+            if [ -r /sys/firmware/devicetree/base/model ]; then
+                printf "Device tree: "
+                tr -d "\\000" </sys/firmware/devicetree/base/model
+                printf "\\n"
+            fi
+            echo "Read-only eMMC probe intended; no automatic storage writes."
+            ls /sys/class/block 2>/dev/null
+            exec /bin/sh -i
+        ' <"$terminal" >"$terminal" 2>&1
+        sleep 1
+    done
+}
+
+serve_console /dev/ttyGS0 -c &
+serve_console /dev/console /bin/busybox cttyhack

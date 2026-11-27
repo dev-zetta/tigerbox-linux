@@ -1,0 +1,16 @@
+#!/bin/busybox sh
+
+(
+    for second in 1 2 3 4 5 6 7 8 9 10; do
+        if [ -e /sys/class/graphics/fb0 ] && [ -c /dev/tty1 ]; then
+            printf '\nTigerBox Linux RAM console\n' >/dev/tty1
+            /bin/busybox uname -r >/dev/tty1
+            printf 'USB terminal available. eMMC diagnostic; read only for now.\n' >/dev/tty1
+            exit 0
+        fi
+        /bin/busybox sleep 1
+    done
+    printf 'TigerBox: framebuffer console unavailable\n' >/dev/kmsg
+) &
+
+exec /bin/usb-console
