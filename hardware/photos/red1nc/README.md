@@ -15,3 +15,5 @@ Red1NC is the user's working, disassembled TigerBox. These five JPEGs are byte-f
 | `15668.jpg`, `15671.jpg` | LCD ribbon and nearby support parts | LCD connection location | LCD panel IC, pinout, and timings are not shown. |
 
 These images help narrow Wi-Fi, PMIC, and NFC research for a V5 board. They do **not** establish the amplifier part on Red1NC or the hardware revision of Green1 or Black1. To identify the speaker path, the most useful next evidence is a full, sharp photo of each PCB side and closeups of all ICs and traces near `SPKL` and `SPKR`, including any IC under a shield; a photo of the PCB revision and SoC marking in the same frame would tie the observations together. No soldering or probing is needed for those photos.
+
+Green1 and Black1's saved factory device trees declare `wifi_chip_type = "rtl8189fs"`, while Red1NC's photographed package reads `8189FTV`. Red1NC's own factory device tree has not yet been read, so the package marking is a reason to verify its exact SDIO ID and firmware before reusing either unit's Wi-Fi configuration. No Linux Wi-Fi boot on Red1NC has been tested.
