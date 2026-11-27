@@ -1,0 +1,22 @@
+{
+  "target_emmc_cid": "15010038475446345206c14ff47e97e3",
+  "signed_uboot_sha256": "1f224a6a88b81da472e835244ddf91c0f5089d82568fa144b1c1a41aee315483",
+  "original_resource_sha256": "3a2597af60d76c3df252d4a0fd6b229d0825b19a7a6a20dca981c71deef2d30c",
+  "resource_physical_lba": 32768,
+  "resource_sectors": 8192,
+  "resource_sha256": "f7340807b4a3ef4d3c7c3a3ab616105fd1d0efc83abb6510c4e422e01a1faa24",
+  "factory_control_dtb_sha256": "3b5dd6e8d3eafface10cf8dedf8acad6d6406b8c1a8541e1c6849b47d10317d5",
+  "control_dtb_sha256": "035a4d7f884b1d65b98593672c70fa2e7ba26902ae9b47dd212cf067c24e371c",
+  "factory_logo_sha256": "8530caf785019d5723427bb10a28c9bb0d6c0f4c903385aa771ba197850b2a91",
+  "tail_physical_lba": 15253504,
+  "tail_sectors": 16384,
+  "tail_sha256": "cf31bce1bbfedf9ac71f5aacc87cd4e993a3ce85203c3a9713965d695251fa54",
+  "kernel_physical_lba": 15253504,
+  "kernel_sectors": 8267,
+  "kernel_zimage_sha256": "ffe0649c302ffe90bb8304d7ee8bb90fb6860c2e493427ae00b8cf0f1b0cb4f9",
+  "kernel_uimage_sha256": "e738c7ad8c802ab0a8a2c56dceb7ac1bf408341a1434e200762b807a56f8378b",
+  "dtb_physical_lba": 15261771,
+  "dtb_sectors": 74,
+  "linux_dtb_sha256": "aed3919aeb07bae9719da74766ef9cbe1497481ebb2a0ab4d74fea58891cf493",
+  "stage_sha256": "a3f891a4229699e331a2187308fe9a49014765f3aa29ceaa7dd63d94811cf21e"
+}
