@@ -1,0 +1,27 @@
+
+/bin/sh: ram-test#: not found
+ram-test#
+ram-test# printf '%s\n' 'TB_3894265_2097027432623551_BEGIN'; if [ "$(cat /sys/cl
+
+ass/block/mmcblk0/device/cid)" = 15010038475446345206f710fe168895 ] && [ "$(cat
+
+/sys/block/mmcblk0/force_ro)" = 1 ] && [ "$(cat /sys/class/block/mmcblk0p2/start
+
+)" = 32768 ]; then echo GREEN1_ID_MAP_RO_OK; cat /sys/block/mmcblk0/stat; if mou
+
+nt -t ext4 -o ro,noload /dev/mmcblk0p2 /mnt/armbian; then /bin/busybox chroot /m
+
+nt/armbian /usr/lib/systemd/systemd --version; echo SYSTEMD_RC:$?; /bin/busybox
+
+umount /mnt/armbian; echo UNMOUNTED; fi; cat /sys/block/mmcblk0/stat; else echo
+
+GUARD_FAILED; fi; printf '%s\n' 'TB_3894265_2097027432623551_END'
+TB_3894265_2097027432623551_BEGIN
+GREEN1_ID_MAP_RO_OK
+      14      128     1130       58        0        0        0        0        0        0       58        0        0        0        0        0        0
+systemd 252 (252.39-1~deb12u1)
++PAM +AUDIT +SELINUX +APPARMOR +IMA +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBFDISK +PCRE2 -PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified
+SYSTEMD_RC:0
+UNMOUNTED
+     171      499    20516     1130        0        0        0        0        0        0     1130        0        0        0        0        0        0
+TB_3894265_2097027432623551_END

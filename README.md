@@ -16,7 +16,7 @@ GitHub Actions [validates the device table and tested artifacts](.github/workflo
 | LCD console | Readable and upright in RAM and after current cold boot | 480×800 scanout with console rotation 1; operator confirmed both |
 | USB console | Working CDC ACM shell on Green1 | [Current cold boot capture](boot/green1/emmc-access/green1-cold-emmc-access-console.txt) |
 | eMMC access | Green1 cold kernel exposes `mmcblk0` and exact CID with `force_ro=1` | [eMMC access record](docs/green1-emmc-diagnostic.md); bounded read passed with zero written sectors |
-| Armbian userspace | Root filesystem is on eMMC but is not mounted by this image | Add partition mapping, ext4, and read-only root mount before enabling writes |
+| Armbian userspace | [Read-only root mount](docs/green1-root-probe.md) and installed systemd version passed from RAM | Current cold image still starts diagnostic initramfs; PID 1 startup and login remain untested |
 | Wi-Fi, audio, touch, UI | Not yet qualified for this Linux image | Track each feature per board revision and CID |
 
 ## Working rule

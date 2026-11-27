@@ -3,7 +3,7 @@
 | Milestone | Current state | Acceptance check |
 | --- | --- | --- |
 | Native kernel boot | Green1 complete | Power-off to Linux with USB shell and upright LCD |
-| Armbian root filesystem | eMMC block access cold-booted; [read-only RAM root probe](docs/green1-root-probe.md) built | Root mounts by stable identifier, login works on USB and LCD |
+| Armbian root filesystem | [Read-only RAM mount](docs/green1-root-probe.md) and installed systemd version passed | PID 1 startup, login on USB and LCD, then cold boot |
 | Recovery and update path | RAM USBplug resource update and readback tested; restore pending | Enter a recovery mode from an auto-booting unit and restore a known image with readback |
 | Board variants | V5 photo evidence; V3/V4 unverified | Link each physical silkscreen to a CID and record component/panel differences |
 | Wi-Fi | Pending | Identify radio per revision, load firmware/driver, associate, transfer, and reconnect after reboot |
