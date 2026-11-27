@@ -11,6 +11,9 @@ This comparison uses Green1's saved factory resource DTB and Linux USB observati
 | Speaker and headphone control | GPIO0 pin 30 speaker, GPIO3 pin 20 headphone | Same | Same configured control pins and speaker gain `0x17` |
 | Music light | SN3199 at I²C2 address `0x64` | Same | Same configured light controller; Black1 bottom light observed on in Recovery |
 | LCD | Factory control DT says 480×800 RGB, 26 MHz pixel clock | Factory control DT says 480×800 RGB, 40 MHz pixel clock | Same pixel matrix, different factory timing; both panel IC markings unknown |
+| Touch controller | Factory DT `gslX680` at I²C2 address `0x40` | Same | Same configured controller and 800×480 touch coordinates; package markings unverified |
+| Wi-Fi | Factory DT declares `rtl8189fs` on SDIO | Same | Same declared Wi-Fi type; physical chip markings and Linux operation unverified |
+| Bluetooth | Factory DT node disabled | Same | No active factory Bluetooth profile established |
 | Factory boot resource | Green1's current Linux resource is at physical LBA 24576 | Black1's factory resource is p4 at physical LBA 32768 | Different current eMMC partition layouts; Green1's image must not be written at Black1's offset without a Black1-specific layout |
 | Battery configuration | Factory DT declares 3900 mAh design capacity and 1000 mA maximum charge | Factory DT declares 4000 mAh design capacity and 1200 mA maximum charge | Configuration differs; actual battery marking and capacity unverified |
 | PCB and analog amplifier | PCB inaccessible; no CID-linked photograph | No CID-linked amplifier photograph | Cannot establish whether the physical amplifiers or PCB revisions match |
