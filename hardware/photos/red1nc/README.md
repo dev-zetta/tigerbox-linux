@@ -1,6 +1,6 @@
 # Red1NC PCB photo evidence
 
-Red1NC is the user's working, disassembled TigerBox. These nine JPEGs are byte-for-byte copies of the uploaded attachments; [SHA256-MANIFEST.tsv](SHA256-MANIFEST.tsv) records their sizes, hashes, and original paths. Android Recovery later identified it by eMMC CID `15010038475446345206de9c4852a773`; the [device record](../../../docs/red1nc.md) contains that readback. It is distinct from Green1 and Black1, and the photos do not establish whether it is the same physical board as the earlier [unlinked V5 photo set](../v5/PCB-INVENTORY.md).
+Red1NC is the user's working, disassembled TigerBox. The nine PCB JPEGs and one later RAM Linux console JPEG are byte-for-byte copies of the uploaded attachments; [SHA256-MANIFEST.tsv](SHA256-MANIFEST.tsv) records their sizes, hashes, and original paths. Android Recovery later identified it by eMMC CID `15010038475446345206de9c4852a773`; the [device record](../../../docs/red1nc.md) contains that readback. It is distinct from Green1 and Black1, and the photos do not establish whether it is the same physical board as the earlier [unlinked V5 photo set](../v5/PCB-INVENTORY.md).
 
 | Photos | Visible marking or connection | What the photo establishes | Limit |
 | --- | --- | --- | --- |
@@ -15,5 +15,7 @@ Red1NC is the user's working, disassembled TigerBox. These nine JPEGs are byte-f
 | `15668.jpg`, `15671.jpg` | LCD ribbon and nearby support parts | LCD connection location | LCD panel IC, pinout, and timings are not shown. |
 
 These images help narrow Wi-Fi, PMIC, and NFC research for a V5 board. They do **not** establish the amplifier part on Red1NC or the hardware revision of Green1 or Black1. To identify the speaker path, the most useful next evidence is a full, sharp photo of each PCB side and closeups of all ICs and traces near `SPKL` and `SPKR`, including any IC under a shield; a photo of the PCB revision and SoC marking in the same frame would tie the observations together. No soldering or probing is needed for those photos.
+
+`15681.jpg` shows Red1NC's readable LCD during the RAM-only Linux 6.6 diagnostic. The expected `Unexpected eMMC CID` line records that the Green1-targeted initramfs refused to mount Red1NC's different eMMC root; it does not indicate a failed kernel boot. Green1's [console photos](../green1/README.md) show its separate full Armbian login prompt.
 
 Red1NC's own [factory control DTB](../../factory-dt/red1nc-control.dtb) declares `wifi_chip_type = "rtl8189fs"`, while its photographed package reads `8189FTV`. Green1 and Black1's factory device trees use the same `rtl8189fs` string. The physical SDIO ID and firmware still need verification before Linux Wi-Fi support can be claimed. No Linux Wi-Fi boot on Red1NC has been tested.
