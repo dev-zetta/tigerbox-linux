@@ -9,12 +9,18 @@ root_probe=${TIGERBOX_ROOT_PROBE:-0}
 armbian_boot=${TIGERBOX_ARMBIAN_BOOT:-0}
 persistent_boot=${TIGERBOX_PERSISTENT_BOOT:-0}
 led_test=${TIGERBOX_LED_TEST:-0}
+sn3199_test=${TIGERBOX_SN3199_TEST:-0}
 [[ "$root_probe" == 0 || "$root_probe" == 1 ]]
 [[ "$armbian_boot" == 0 || "$armbian_boot" == 1 ]]
 [[ "$persistent_boot" == 0 || "$persistent_boot" == 1 ]]
 [[ "$led_test" == 0 || "$led_test" == 1 ]]
+[[ "$sn3199_test" == 0 || "$sn3199_test" == 1 ]]
 if [[ "$led_test" == 1 && "$persistent_boot" != 1 ]]; then
     printf 'TIGERBOX_LED_TEST requires TIGERBOX_PERSISTENT_BOOT=1\n' >&2
+    exit 1
+fi
+if [[ "$sn3199_test" == 1 && "$led_test" != 1 ]]; then
+    printf 'TIGERBOX_SN3199_TEST requires TIGERBOX_LED_TEST=1\n' >&2
     exit 1
 fi
 if [[ "$persistent_boot" == 1 ]]; then armbian_boot=1; fi
@@ -84,6 +90,9 @@ if [[ "$root_probe" == 1 ]]; then
         if [[ "$led_test" == 1 ]]; then
             feature_symbols+=(SECCOMP SECCOMP_FILTER NEW_LEDS LEDS_CLASS LEDS_GPIO GPIO_CDEV)
         fi
+        if [[ "$sn3199_test" == 1 ]]; then
+            feature_symbols+=(LEDS_IS31FL319X I2C_CHARDEV)
+        fi
         for symbol in "${feature_symbols[@]}"; do
             "$source_tree/scripts/config" --file "$output/.config" --enable "$symbol"
         done
@@ -95,6 +104,9 @@ if [[ "$root_probe" == 1 ]]; then
     cat "$here/dts/green1-emmc.preprocessed.dts" "$tail_dts" >"$output/green1-root-probe.dts"
     if [[ "$led_test" == 1 ]]; then
         cat "$here/dts/green1-leds-tail.dts" >>"$output/green1-root-probe.dts"
+    fi
+    if [[ "$sn3199_test" == 1 ]]; then
+        cat "$here/dts/green1-sn3199-tail.dts" >>"$output/green1-root-probe.dts"
     fi
     board_dts="$output/green1-root-probe.dts"
 else

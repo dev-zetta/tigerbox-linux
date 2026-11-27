@@ -8,4 +8,6 @@
 
 The older [TigerBox reverse-engineering repository](https://github.com/tigerbox-reverse-engineering/tigerbox) documents a board with Samsung RAM, while the photographed V5 board has Micron-marked packages. That is a real component difference in the available evidence; it does not yet prove which revision or units use each memory part. The Green1, original, and stock test CIDs have no photographed silkscreen association, so their revision stays `unknown` in the [device table](../devices/README.md).
 
+The [separate light-assembly photos](photos/led-modules/README.md) record the larger front-logo panel and smaller bottom board as two-wire modules. A second photo shows the bottom board's two-wire lead entering a daughter board, which connects to the main board by red ribbon cable. The power button has a third three-LED assembly according to the user. These photographs have no proven link to Green1's CID or a board revision; verify physical LED routing on each revision before applying Green1's GPIO or SN3199 mapping.
+
 For the next unit, photograph both PCB sides with a legible revision marking, record the eMMC CID from that same physical unit, and capture the LCD panel selection and Wi-Fi chip marking before selecting a device tree. Do not infer the PCB revision from an ARM CPU revision number or the Android `ro.revision` property.

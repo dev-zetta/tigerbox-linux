@@ -15,7 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 BOOT = ROOT / "boot/green1"
 EMMC = BOOT / "emmc-access"
 ARMBIAN = BOOT / "armbian-v11"
+ARMBIAN_V12 = BOOT / "armbian-v12"
+ARMBIAN_V14 = BOOT / "armbian-v14"
 PHOTOS = ROOT / "hardware/photos/v5"
+LED_PHOTO = ROOT / "hardware/photos/led-modules/15648.jpg"
+LED_DAUGHTER_PHOTO = ROOT / "hardware/photos/led-modules/15649.jpg"
 TESTED_RESOURCE_SHA256 = "efc98e1f422851558e987106766f62a9e157f6da11e0f1cfb94fd3543edcf82c"
 TESTED_UIMAGE_SHA256 = "8b6be53d5eb40b6a7ad4f61f1002744706729c6c50d036df34986a0bfbed3b54"
 TESTED_DTB_SHA256 = "ed9e21b807bd5dd17d4430ae18ef194635f7169cc0579ca776cc55e855c99f5d"
@@ -37,6 +41,12 @@ def check_photos() -> None:
         data = (PHOTOS / row["file"]).read_bytes()
         assert len(data) == int(row["bytes"]), row["file"]
         assert digest(data) == row["sha256"], row["file"]
+    led_photo = LED_PHOTO.read_bytes()
+    assert len(led_photo) == 151421
+    assert digest(led_photo) == "c3c5f547632bcc794dcb466eb62ab569b5547f5448976630b6bec44776ae1ee9"
+    daughter_photo = LED_DAUGHTER_PHOTO.read_bytes()
+    assert len(daughter_photo) == 102247
+    assert digest(daughter_photo) == "8797c2d65b67e3296df6c2c0fc9290cb655e63cd77fd8b063363e8cfcf7d583c"
 
 
 def check_boot_image() -> None:
@@ -104,20 +114,19 @@ def check_emmc_rebuild() -> None:
             assert (target / name).read_bytes() == (EMMC / name).read_bytes(), name
 
 
-def check_armbian_image() -> None:
-    prefix = "green1-armbian-v11-tail"
-    manifest = json.loads((ARMBIAN / f"{prefix}.json").read_text())
-    resource = (ARMBIAN / f"{prefix}.resource-4m.img").read_bytes()
-    tail = (ARMBIAN / f"{prefix}.tail-8m.img").read_bytes()
-    patch = (ARMBIAN / f"{prefix}.patch-sector-512.bin").read_bytes()
-    kernel = (ARMBIAN / "kernel-zImage").read_bytes()
-    dtb = (ARMBIAN / "green1.dtb").read_bytes()
+def check_armbian_image(armbian: Path, prefix: str, resource_hash: str, tail_hash: str) -> None:
+    manifest = json.loads((armbian / f"{prefix}.json").read_text())
+    resource = (armbian / f"{prefix}.resource-4m.img").read_bytes()
+    tail = (armbian / f"{prefix}.tail-8m.img").read_bytes()
+    patch = (armbian / f"{prefix}.patch-sector-512.bin").read_bytes()
+    kernel = (armbian / "kernel-zImage").read_bytes()
+    dtb = (armbian / "green1.dtb").read_bytes()
     old_resource = (EMMC / "green1-resource-stub-4m.img").read_bytes()
     assert manifest["target_emmc_cid"] == "15010038475446345206f710fe168895"
     assert len(resource) == len(old_resource) == 4 * 1024 * 1024
     assert len(tail) == 8 * 1024 * 1024 and len(patch) == 512
-    assert digest(resource) == manifest["new_resource_sha256"] == "b6584c19b0b76be8974462af10c895b1d85a959d39cbd54ed081ce876d74b002"
-    assert digest(tail) == manifest["tail_sha256"] == "32d3151084f25997d91070bda31ba02d7e7ca424cded57f69e224bd1c36b628b"
+    assert digest(resource) == manifest["new_resource_sha256"] == resource_hash
+    assert digest(tail) == manifest["tail_sha256"] == tail_hash
     assert digest(kernel) == manifest["kernel_zimage_sha256"]
     assert digest(dtb) == manifest["dtb_sha256"]
     assert digest(patch) == manifest["patch_sector_sha256"]
@@ -136,9 +145,9 @@ def check_armbian_image() -> None:
     assert manifest["dtb_physical_lba"] == manifest["tail_physical_lba"] + manifest["kernel_sectors"]
     with tempfile.TemporaryDirectory(prefix="tigerbox-armbian-tail-check-") as directory:
         output = Path(directory) / prefix
-        subprocess.run(["python3", str(EMMC / "build-armbian-tail.py"), str(ARMBIAN / "kernel-zImage"), str(ARMBIAN / "green1.dtb"), str(output)], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(["python3", str(EMMC / "build-armbian-tail.py"), str(armbian / "kernel-zImage"), str(armbian / "green1.dtb"), str(output)], check=True, stdout=subprocess.DEVNULL)
         for suffix in ("json", "resource-4m.img", "tail-8m.img", "patch-sector-512.bin"):
-            assert output.with_suffix(f".{suffix}").read_bytes() == (ARMBIAN / f"{prefix}.{suffix}").read_bytes(), suffix
+            assert output.with_suffix(f".{suffix}").read_bytes() == (armbian / f"{prefix}.{suffix}").read_bytes(), suffix
 
 
 if __name__ == "__main__":
@@ -147,5 +156,7 @@ if __name__ == "__main__":
     check_emmc_image()
     check_rebuild()
     check_emmc_rebuild()
-    check_armbian_image()
-    print("Photo, diagnostic resources, and Green1 Armbian cold-boot image checks passed")
+    check_armbian_image(ARMBIAN, "green1-armbian-v11-tail", "b6584c19b0b76be8974462af10c895b1d85a959d39cbd54ed081ce876d74b002", "32d3151084f25997d91070bda31ba02d7e7ca424cded57f69e224bd1c36b628b")
+    check_armbian_image(ARMBIAN_V12, "green1-armbian-v12-led-tail", "5af5610f1aebd0995e998777762e7e7b036af19f7872bee743f6b9f549e93055", "535b0bfbd4b9d4e46a8b1647ce46533ea9333ef08df5deab462ddb089060efe3")
+    check_armbian_image(ARMBIAN_V14, "green1-armbian-v14-sn3199", "d558708f46dbe6867e5637550cb15f7d47ee74c909fa913a8ee326288c48473b", "ccb6b0061723edc90a1ffc020a6d4d085342a061229d8aa1797eaab142bdbeb0")
+    print("Photo, diagnostic resources, and Green1 Armbian v11/v12/v14 image checks passed")

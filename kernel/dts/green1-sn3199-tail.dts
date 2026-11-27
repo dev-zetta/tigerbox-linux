@@ -1,0 +1,23 @@
+/* Green1 factory DTB: SN3199 on I2C2 at 0x64, SDB on gpio3 pin 21. */
+&i2c2 {
+ status = "okay";
+ clock-frequency = <100000>;
+
+ led-controller@64 {
+  compatible = "si-en,sn3199";
+  reg = <0x64>;
+  /* SDB is physically high to enable the chip. */
+  shutdown-gpios = <&gpio3 21 0>;
+  #address-cells = <1>;
+  #size-cells = <0>;
+  led@1 { reg = <1>; label = "green1:sn3199:1"; led-max-microamp = <5000>; };
+  led@2 { reg = <2>; label = "green1:sn3199:2"; led-max-microamp = <5000>; };
+  led@3 { reg = <3>; label = "green1:sn3199:3"; led-max-microamp = <5000>; };
+  led@4 { reg = <4>; label = "green1:sn3199:4"; led-max-microamp = <5000>; };
+  led@5 { reg = <5>; label = "green1:sn3199:5"; led-max-microamp = <5000>; };
+  led@6 { reg = <6>; label = "green1:sn3199:6"; led-max-microamp = <5000>; };
+  led@7 { reg = <7>; label = "green1:sn3199:7"; led-max-microamp = <5000>; };
+  led@8 { reg = <8>; label = "green1:sn3199:8"; led-max-microamp = <5000>; };
+  led@9 { reg = <9>; label = "green1:sn3199:9"; led-max-microamp = <5000>; };
+ };
+};

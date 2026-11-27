@@ -1,0 +1,11 @@
+Green1 factory LCD-resource DTB and stock Android kernel observations
+CID: 15010038475446345206f710fe168895
+Factory DTB path in adjacent archive: linux-6.18-ram-boot/evidence/lcd-diagnostics-2026-11-27/donor-fe168895/factory-control.dts
+Factory DTB node: /i2c@2005a000/sn3199@64
+compatible = "sn3199"; reg = <0x64>; sdb-gpio = <0x4e 0x15 0x01>; status = "okay". Phandle 0x4e resolves to gpio3@20088000, so SDB is gpio3 pin 21 (legacy global GPIO 117).
+Factory I2C2 pins: gpio2_C4 and gpio2_C5, mux function 3 (factory encoded pins 0x2c43 and 0x2c53).
+Factory stock-kernel dmesg path in adjacent archive: linux-6.18-ram-boot/evidence/stock-android-adb-module-policy-2026-11-20/dmesg.txt
+Observed lines: "Loading sn3199 driver", "sn3199 enter probe", "music led probe GPIO is ok", and "led probe i2c ok to access register".
+The stock log also reports a gpio-117 request error. It does not identify which SN3199 output reaches the physical bottom LED board.
+
+Green1 Linux 6.6.89 v12: CONFIG_I2C=y and CONFIG_I2C_RK3X=y, but I2C2 disabled in DTB and CONFIG_LEDS_IS31FL319X and CONFIG_I2C_CHARDEV disabled. Live /sys/bus/i2c/devices contained only i2c-0 and 0-001a, and /dev/i2c* was absent. This explains why the bottom-light candidate could not be tested through the v12 kernel without a new boot image.

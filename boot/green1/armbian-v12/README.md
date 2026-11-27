@@ -1,0 +1,5 @@
+# Green1 Armbian v12 LED and seccomp image
+
+This Green1-only image cold booted Linux 6.6.89 and Armbian from eMMC with a readable upright LCD, answering USB diagnostic shell, and writable ext4 root on 2026-11-27. Its exact eMMC CID is `15010038475446345206f710fe168895`. The [manifest](green1-armbian-v12-led-tail.json) records the exact package hashes and the reserved tail and single resource-sector addresses. The factory-signed IDB and U-Boot were preserved.
+
+The source is the pinned Linux 6.6.89 tree described in [kernel/README.md](../../../kernel/README.md), built with `TIGERBOX_LED_TEST=1` and local version `-tigerbox-armbian-led-v12`. Compared with v11, it enables seccomp and three factory-derived GPIO LED lines. The [live boot capture](../../../docs/evidence/green1-armbian-v12-cold-boot.txt) and [physical LED record](../../../docs/evidence/green1-armbian-v12-led-visual.txt) separate software readback from the user's visual observations. The bottom light was not identified by the three GPIO channels. The USB debug shell remains unauthenticated and is for this experimental donor only.

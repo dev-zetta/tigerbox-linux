@@ -1,0 +1,20 @@
+
+
+printf '%s\n' 'TB_3998245_2109936811014784_BEGIN'; printf "CID="; cat /sys/class/block/mmcblk0/device/cid; printf "KERNEL="; uname -r; printf "ROOT="; findmnt -no SOURCE,FSTYPE,OPTIONS /; printf "FB="; cat /sys/class/graphics/fb0/modes; printf "LEDS="; ls -1 /sys/class/leds; printf "SYSTEMD="; systemctl is-system-running; printf "FAILED="; systemctl --failed --no-legend --plain; printf "CHRONY="; systemctl is-active chrony; grep DAEMON_OPTS /etc/default/chrony; printf "NTP="; timedatectl show -p NTPSynchronized --value; printf "TIME="; date -u +%FT%TZ; printf "TAIL="; sha256sum /dev/mmcblk0p3; printf "RESOURCE="; dd if=/dev/mmcblk0 bs=512 skip=24576 count=8192 status=none | sha256sum; printf '%s\n' 'TB_3998245_2109936811014784_END'
+
+# # TB_3998245_2109936811014784_BEGIN
+CID=15010038475446345206f710fe168895
+KERNEL=6.6.89-tigerbox-armbian-led-v12
+ROOT=/dev/mmcblk0p2 ext4   rw,noatime,errors=remount-ro,commit=600
+FB=U:480x800p-0
+LEDS=green1:blue
+green1:green
+green1:red
+SYSTEMD=running
+FAILED=CHRONY=active
+DAEMON_OPTS="-F 1"
+NTP=no
+TIME=2026-11-27T16:49:11Z
+TAIL=535b0bfbd4b9d4e46a8b1647ce46533ea9333ef08df5deab462ddb089060efe3  /dev/mmcblk0p3
+RESOURCE=5af5610f1aebd0995e998777762e7e7b036af19f7872bee743f6b9f549e93055  -
+TB_3998245_2109936811014784_END

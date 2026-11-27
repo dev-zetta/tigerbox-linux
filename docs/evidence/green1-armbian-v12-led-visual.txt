@@ -1,0 +1,6 @@
+Green1 (eMMC CID 15010038475446345206f710fe168895) physical LED observations on Linux 6.6.89-tigerbox-armbian-led-v12, 2026-11-27.
+Only green1:red brightness=1, green1:green=0, green1:blue=0: user confirmed both the front logo and power button lit; power button appeared green. Earlier first observation mentioned only the button, and the user later clarified the logo was also on.
+Only green1:green brightness=1: user saw the logo lit and the power button orange.
+Only green1:blue brightness=1: user saw no light on.
+The bottom light was not seen in any of these three tests. This does not establish that its board is connected or that it works; the user's later photo identifies its two-wire path through a daughter board and red ribbon cable.
+After the red-only result, rootfs/green1-power-led.service was installed, enabled, and observed active with logical red=1, green=0, blue=0. A subsequent physical reboot of that service itself has not yet been observed.

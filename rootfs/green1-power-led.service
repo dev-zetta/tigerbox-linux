@@ -1,0 +1,14 @@
+[Unit]
+Description=Green1 green button and front-logo indicator
+ConditionPathExists=/sys/class/leds/green1:red/brightness
+After=armbian-led-state.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecCondition=/bin/sh -c '[ "$(cat /sys/class/block/mmcblk0/device/cid)" = 15010038475446345206f710fe168895 ]'
+ExecStart=/bin/sh -c 'echo 1 >/sys/class/leds/green1:red/brightness'
+ExecStop=/bin/sh -c 'echo 0 >/sys/class/leds/green1:red/brightness'
+
+[Install]
+WantedBy=multi-user.target
