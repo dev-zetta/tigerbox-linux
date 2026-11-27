@@ -1,0 +1,14 @@
+diff --git a/drivers/gpu/drm/rockchip/rockchip_drm_vop.c b/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
+--- a/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
++++ b/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
+@@ -4219,6 +4219,10 @@
+ 		   0 : BIT(HSYNC_POSITIVE);
+ 	val |= (adjusted_mode->flags & DRM_MODE_FLAG_NVSYNC) ?
+ 		   0 : BIT(VSYNC_POSITIVE);
++	if (vop->data->soc_id == 0x3126 &&
++	    s->output_type == DRM_MODE_CONNECTOR_DPI &&
++	    (s->bus_flags & DRM_BUS_FLAG_DE_LOW))
++		val |= BIT(DEN_NEGATIVE);
+ 	VOP_CTRL_SET(vop, pin_pol, val);
+ 
+ 	if (vop->dclk_source && vop->pll && vop->pll->pll) {

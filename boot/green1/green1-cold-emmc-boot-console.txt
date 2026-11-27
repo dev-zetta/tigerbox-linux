@@ -1,0 +1,71 @@
+
+ram-test# 
+ram-test# printf '%s\n' 'TB_3784317_2089520404803225_BEGIN'; uname -r; printf '%
+s\n' 'TB_3784317_2089520404803225_END'
+TB_3784317_2089520404803225_BEGIN
+6.6.89-tigerbox-lcd-win0
+TB_3784317_2089520404803225_ENDram-test# ^[[6n
+/bin/sh: ram-test#: not found
+ram-test# 
+ram-test# 
+ram-test# 
+ram-test# ra
+/bin/sh: ra: not found
+ram-test# 
+ram-test# r
+/bin/sh: r: not found
+ram-test# 
+ram-test# r
+/bin/sh: r: not found
+ram-test# 
+ram-test# r^
+/bin/sh: r^: not found
+ram-test# 
+ram-test# printf '%s\n' 'TB_3784322_2089531623771315_BEGIN'; cat /proc/cmdline; 
+printf '%s\n' 'TB_3784322_2089531623771315_END'
+TB_3784322_2089531623771315_BEGIN
+console=tty0 console=ttyS2,115200n8 rdinit=/init maxcpus=1 clk_ignore_unused consoleblank=0 cma=8M fbcon=rotate:1
+TB_3784322_2089531623771315_END^[[6n
+/bin/sh: ^[[6n: not found
+ram-test# 
+ram-test# 
+ram-test# 
+ram-test# ram-test# 
+/bin/sh: ram-test#: not found
+ram-test# 
+ram-test# r
+/bin/sh: r: not found
+ram-test# 
+ram-test# ra
+/bin/sh: ra: not found
+ram-test# 
+ram-test# ra^[[6n
+/bin/sh: ra^[[6n: not found
+ram-test# 
+ram-test# printf '%s\n' 'TB_3784326_2089536275802333_BEGIN'; cat /sys/class/grap
+hics/fb0/virtual_size; printf '%s\n' 'TB_3784326_2089536275802333_END'
+TB_3784326_2089536275802333_BEGIN
+480,800
+TB_3784326_2089536275802333_END
+ram-test# 
+ram-test# 
+ram-test# 
+ram-test# ram-test# 
+/bin/sh: ram-test#: not found
+ram-test# 
+ram-test# 
+ram-test# 
+ram-test# ram-t
+/bin/sh: ram-t: not found
+ram-test# 
+ram-test# r
+/bin/sh: r: not found
+ram-test# 
+ram-test# ra^[[6n
+/bin/sh: ra^[[6n: not found
+ram-test# 
+ram-test# printf '%s\n' 'TB_3784331_2089538927855175_BEGIN'; busybox devmem 0x20
+0000b0 32; printf '%s\n' 'TB_3784331_2089538927855175_END'
+TB_3784331_2089538927855175_BEGIN
+0x00001601
+TB_3784331_2089538927855175_END

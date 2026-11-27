@@ -1,0 +1,8 @@
+/* RAM diagnostic: request the factory's 594 MHz GPLL and 25.826 MHz LCD clock. */
+#include "rk3128-tigerbox-factory-8pin.dts"
+
+&vop {
+	assigned-clocks = <&cru PLL_GPLL>, <&cru DCLK_VOP>;
+	assigned-clock-parents = <0>, <&cru PLL_GPLL>;
+	assigned-clock-rates = <594000000>, <25826087>;
+};

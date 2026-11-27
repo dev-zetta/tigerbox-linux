@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+#include <dt-bindings/gpio/gpio.h>
+#include <uapi/linux/media-bus-format.h>
+#include "rk3128-tigerbox-touch-1231-backlight.dts"
+
+/ {
+	model = "Tiger Media TigerBox Touch 1231 (Linux 6.6 framebuffer test)";
+
+	chosen {
+		bootargs = "console=tty0 console=ttyS2,115200n8 rdinit=/init maxcpus=1 clk_ignore_unused consoleblank=0 cma=8M";
+	};
+
+	panel-spi {
+		compatible = "spi-gpio";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		sck-gpios = <&gpio1 RK_PB0 GPIO_ACTIVE_HIGH>;
+		mosi-gpios = <&gpio1 RK_PB1 GPIO_ACTIVE_HIGH>;
+		cs-gpios = <&gpio1 RK_PB3 GPIO_ACTIVE_LOW>;
+		num-chipselects = <1>;
+
+		panel@0 {
+			compatible = "panel-simple-spi";
+			reg = <0>;
+			spi-max-frequency = <1000000>;
+			power-supply = <&lcd_supply>;
+			backlight = <&{/backlight}>;
+			reset-gpios = <&gpio0 RK_PD0 GPIO_ACTIVE_LOW>;
+			/* Factory Recovery holds reset inactive for 50 ms before pulsing low. */
+			tigerbox,reset-inactive-delay-ms = <50>;
+			bus-format = <MEDIA_BUS_FMT_RGB565_1X16>;
+			bpc = <6>;
+			prepare-delay-ms = <10>;
+#if TIGERBOX_PANEL_SENSE == 0
+			reset-delay-ms = <60>;
+			init-delay-ms = <60>;
+#include "panel-profile-0.dtsi"
+#elif TIGERBOX_PANEL_SENSE == 1
+			reset-delay-ms = <100>;
+			init-delay-ms = <320>;
+#include "panel-profile-1.dtsi"
+#else
+#error Select a panel profile matching the donor's LCD selection GPIO
+#endif
+			panel-timing {
+				clock-frequency = <26000000>;
+				hactive = <480>;
+				vactive = <800>;
+				hfront-porch = <4>;
+				hback-porch = <20>;
+				hsync-len = <10>;
+				vfront-porch = <14>;
+				vback-porch = <14>;
+				vsync-len = <2>;
+				hsync-active = <0>;
+				vsync-active = <0>;
+				de-active = <0>;
+				pixelclk-active = <1>;
+			};
+
+			port {
+				panel_in_rgb: endpoint {
+					remote-endpoint = <&rgb_out_panel>;
+				};
+			};
+		};
+	};
+};
+
+&display_subsystem { status = "okay"; };
+&vop { status = "okay"; };
+&vop_mmu { status = "okay"; };
+&video_phy { status = "okay"; };
+
+/* rk3128.dtsi uses endpoint@2 for HDMI. Give RGB its own endpoint. */
+&vop_out {
+	vop_out_panel_rgb: endpoint@3 {
+		reg = <3>;
+		remote-endpoint = <&rgb_in_vop>;
+	};
+};
+
+&rgb_in_vop {
+	remote-endpoint = <&vop_out_panel_rgb>;
+};
+
+&rgb {
+	status = "okay";
+
+	ports {
+		port@1 {
+			reg = <1>;
+			rgb_out_panel: endpoint {
+				remote-endpoint = <&panel_in_rgb>;
+			};
+		};
+	};
+};
+
+&i2c0 {
+	status = "okay";
+
+	pmic@1a {
+		compatible = "rockchip,rk816";
+		reg = <0x1a>;
+		interrupt-parent = <&gpio0>;
+		interrupts = <RK_PB4 IRQ_TYPE_LEVEL_LOW>;
+
+		regulators {
+			/* Preserve already-enabled factory system rails. */
+			DCDC_REG1 { regulator-always-on; };
+			DCDC_REG2 { regulator-always-on; };
+			DCDC_REG3 { regulator-always-on; };
+			DCDC_REG4 { regulator-always-on; };
+			LDO_REG2 { regulator-always-on; };
+			LDO_REG3 { regulator-always-on; };
+			LDO_REG4 { regulator-always-on; };
+			LDO_REG5 { regulator-always-on; };
+			LDO_REG6 { regulator-always-on; };
+
+			lcd_supply: LDO_REG1 {
+				regulator-name = "lcd-2v8";
+				regulator-min-microvolt = <2800000>;
+				regulator-max-microvolt = <2800000>;
+				regulator-always-on;
+			};
+		};
+	};
+};

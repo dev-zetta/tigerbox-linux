@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+#include "rk3128-tigerbox-touch-1231-ram.dts"
+
+/ {
+	model = "Tiger Media TigerBox Touch 1231 (Linux 6.6 backlight test)";
+
+	backlight {
+		compatible = "pwm-backlight";
+		/* Stock Recovery uses PWM0 with a 25 us period. */
+		pwms = <&pwm0 0 25000 0>;
+		/* Stock brightness index 150 corresponds to table value 180. */
+		brightness-levels = <0 30 90 150 180 255>;
+		default-brightness-level = <4>;
+	};
+};
+
+&pwm0 {
+	status = "okay";
+};

@@ -1,0 +1,41 @@
+--- a/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
++++ b/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
+@@ -10,6 +10,7 @@
+ #include <linux/delay.h>
+ #include <linux/fixp-arith.h>
+ #include <linux/iopoll.h>
++#include <linux/io.h>
+ #include <linux/kernel.h>
+ #include <linux/log2.h>
+ #include <linux/mfd/syscon.h>
+@@ -4369,7 +4370,29 @@
+ 
+ 	VOP_CTRL_SET(vop, win_csc_mode_sel, 1);
+ 
+-	rockchip_drm_dclk_set_rate(vop->version, vop->dclk, adjusted_mode->crtc_clock * 1000);
++	/* Diagnostic on the RK3128 RAM image only: sample and force CRU_CLKSEL27. */
++	if (vop->data->soc_id == 0x3126 && adjusted_mode->crtc_clock == 26000) {
++		void __iomem *cru_dclk = ioremap(0x200000b0, 4);
++		u32 before = cru_dclk ? readl(cru_dclk) : 0xffffffff;
++		int ret = rockchip_drm_dclk_set_rate(vop->version, vop->dclk,
++						    adjusted_mode->crtc_clock * 1000);
++		u32 via_ccf = cru_dclk ? readl(cru_dclk) : 0xffffffff;
++
++		if (cru_dclk) {
++			/* GPLL / 29 = 25.868 MHz; write-mask updates only DCLK_VOP. */
++			writel(0xff031c01, cru_dclk);
++			udelay(10);
++			dev_warn(vop->dev,
++				 "RAM DCLK test: before=%08x ccf_ret=%d ccf_reg=%08x forced=%08x ccf_rate=%lu\n",
++				 before, ret, via_ccf, readl(cru_dclk), clk_get_rate(vop->dclk));
++			iounmap(cru_dclk);
++		} else {
++			dev_warn(vop->dev, "RAM DCLK test: CRU mapping failed ccf_ret=%d\n", ret);
++		}
++	} else {
++		rockchip_drm_dclk_set_rate(vop->version, vop->dclk,
++					   adjusted_mode->crtc_clock * 1000);
++	}
+ 
+ 	vop_cfg_done(vop);
+ 

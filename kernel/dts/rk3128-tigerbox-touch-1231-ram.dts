@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+/dts-v1/;
+
+#include <dt-bindings/clock/rk3128-cru.h>
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+#include "rk3128.dtsi"
+
+/ {
+	model = "Tiger Media TigerBox Touch 1231 (Linux 6.6 RAM test)";
+	compatible = "tigermedia,tigerbox-touch-1231", "rockchip,rk3128";
+	/delete-node/ psci;
+
+	cpus {
+		enable-method = "rockchip,rk3036-smp";
+	};
+
+	chosen {
+		stdout-path = "serial2:115200n8";
+		bootargs = "console=ttyS2,115200n8 rdinit=/init maxcpus=1 clk_ignore_unused";
+	};
+
+	/* Fallback RAM extent used by the proven 6.18 MaskROM boot. */
+	memory@60000000 {
+		device_type = "memory";
+		reg = <0x60000000 0x08000000>;
+	};
+
+	/* RK3128 timer 1 supplied the second MMIO timer in the proven boot. */
+	timer1: timer@20044020 {
+		compatible = "rockchip,rk3128-timer", "rockchip,rk3288-timer";
+		reg = <0x20044020 0x20>;
+		interrupts = <GIC_SPI 29 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&cru PCLK_TIMER>, <&cru SCLK_TIMER1>;
+		clock-names = "pclk", "timer";
+	};
+};
+
+/* Architected timer did not provide a usable clock in the proven RAM boot. */
+&{/timer} {
+	status = "disabled";
+};
+
+&timer0 {
+	clocks = <&cru PCLK_TIMER>, <&cru SCLK_TIMER0>;
+	clock-names = "pclk", "timer";
+};
+
+&uart2 {
+	/delete-property/ dmas;
+	/delete-property/ dma-names;
+	status = "okay";
+};
+
+&usb2phy {
+	status = "okay";
+};
+
+&usb2phy_otg {
+	status = "okay";
+};
+
+&usb_otg {
+	/delete-property/ g-use-dma;
+	dr_mode = "peripheral";
+	status = "okay";
+};
+
+/* This first test runs from RAM and does not request storage or rail changes. */
+&emmc { status = "disabled"; };
+&sdmmc { status = "disabled"; };
+&sdio { status = "disabled"; };
+&nfc { status = "disabled"; };
+&dmc { status = "disabled"; };
+&i2c0 { status = "disabled"; };
+&pwm0 { status = "disabled"; };
+&pwm1 { status = "disabled"; };
+&pwm2 { status = "disabled"; };

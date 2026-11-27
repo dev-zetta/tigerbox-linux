@@ -1,0 +1,36 @@
+diff --git a/drivers/gpu/drm/rockchip/rockchip_drm_vop.c b/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
+--- a/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
++++ b/drivers/gpu/drm/rockchip/rockchip_drm_vop.c
+@@ -3936,7 +3936,7 @@
+ 	const struct vop_data *vop_data = vop->data;
+ 	struct drm_crtc_state *new_crtc_state = container_of(mode, struct drm_crtc_state, mode);
+ 	struct rockchip_crtc_state *s = to_rockchip_crtc_state(new_crtc_state);
+-	unsigned long rate;
++	long rate;
+ 
+ 	if (mode->hdisplay > vop_data->max_output.width)
+ 		return false;
+@@ -3980,13 +3980,20 @@
+ 	 * 3. Get the clock framework to round the rate for us to tell us
+ 	 *    what it will actually make.
+ 	 *
+-	 * 4. Store the rounded up rate so that we don't need to worry about
+-	 *    this in the actual clk_set_rate().
++	 * 4. If this old SoC's clock driver cannot round yet, preserve the
++	 *    requested clock instead of passing zero to clk_set_rate().
+ 	 */
+ 	rate = clk_round_rate(vop->dclk, adj_mode->crtc_clock * 1000);
+-	if (rate / 1000 != adj_mode->crtc_clock)
++	if (rate <= 0) {
++		dev_warn(vop->dev, "invalid rounded display clock %ld for %d kHz; using request\n",
++			 rate, adj_mode->crtc_clock);
++		rate = adj_mode->crtc_clock * 1000L;
++	} else if (rate / 1000 != adj_mode->crtc_clock) {
+ 		rate = clk_round_rate(vop->dclk,
+ 				      adj_mode->crtc_clock * 1000 + 999);
++		if (rate <= 0)
++			rate = adj_mode->crtc_clock * 1000L;
++	}
+ 	adj_mode->crtc_clock = DIV_ROUND_UP(rate, 1000);
+ 
+ 	return true;

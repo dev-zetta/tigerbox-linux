@@ -1,0 +1,3 @@
+# Stock test unit ending 3a8865
+
+Android Recovery ADB identified this unit by eMMC CID `1501003847544634520638f5f43a8865`; its board silkscreen revision has not been photographed or linked. The operator confirmed a readable factory Recovery menu. A Linux 6.6.89 RAM-only image then exposed a USB shell and displayed readable stationary LCD text, with VOP window 0 and the factory `0x1601` LCD clock selector. No eMMC write was made to this unit in that test, and a native cold eMMC Linux boot has not been attempted on it. The underlying readback and test records remain in the adjacent archive at `linux-6.18-ram-boot/evidence/lcd-diagnostics-2026-11-27/stock-3a8865/` and its parent `README.md`.
