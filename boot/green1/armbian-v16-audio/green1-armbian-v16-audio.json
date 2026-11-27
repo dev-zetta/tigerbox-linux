@@ -1,0 +1,23 @@
+{
+  "target_emmc_cid": "15010038475446345206f710fe168895",
+  "current_resource_sha256": "1a640782c0c99ae74533819b9ddbf717d87797a7def7ec87e7af7a775bb70fec",
+  "resource_physical_lba": 24576,
+  "resource_sectors": 8192,
+  "new_resource_sha256": "3029cbad67136250d14affac15cc761b156e81337ed27e65664edf3aca133645",
+  "tail_physical_lba": 15253504,
+  "tail_sectors": 16384,
+  "tail_sha256": "a7871dcc1dcb3f645b87c4552126f0aef6308e4eed8acc37d83cffa51d4115e5",
+  "kernel_physical_lba": 15253504,
+  "kernel_uboot_logical_lba": 15245312,
+  "kernel_sectors": 8267,
+  "kernel_zimage_sha256": "195b7ecad860e772cdebd4a38c8914561b8811d4c5f98bdf283e89c279a0cf08",
+  "kernel_uimage_sha256": "f1ccc0a081d2b20f1dd4e43f6b6dcd0ad6fe35679209558705862806e8bee3c6",
+  "dtb_physical_lba": 15261771,
+  "dtb_uboot_logical_lba": 15253579,
+  "dtb_sectors": 74,
+  "dtb_sha256": "518dae0da216a9c34964bbbc09655a3a6c070fca922a3a23f88eb5de031f9908",
+  "stub_sha256": "a3f891a4229699e331a2187308fe9a49014765f3aa29ceaa7dd63d94811cf21e",
+  "patch_physical_lba": 24581,
+  "patch_sector_sha256": "1a160112bce9a9c56699d2776048ba1ce0906f54dee142cc56d2e26790cab618",
+  "preserved_factory_resource_bytes_outside_stage": true
+}

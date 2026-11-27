@@ -1,0 +1,48 @@
+
+
+printf '%s\n' 'TB_4048958_2115971343852667_BEGIN'; dmesg | tail -42; printf '%s\n' 'TB_4048958_2115971343852667_END'
+
+# # TB_4048958_2115971343852667_BEGIN
+[   33.601173] systemd[1]: Finished fake-hwclock.service - Restore / save the current clock.
+[   34.065503] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+[   34.497953] systemd[1]: Finished modprobe@configfs.service - Load Kernel Module configfs.
+[   34.965714] systemd[1]: modprobe@dm_mod.service: Deactivated successfully.
+[   35.387998] systemd[1]: Finished modprobe@dm_mod.service - Load Kernel Module dm_mod.
+[   35.785687] systemd[1]: modprobe@drm.service: Deactivated successfully.
+[   36.066703] EXT4-fs (mmcblk0p2): re-mounted f62d9d2c-b893-46f9-aa32-e88eb95437ee r/w. Quota mode: disabled.
+[   36.407158] systemd[1]: Finished modprobe@drm.service - Load Kernel Module drm.
+[   36.996742] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+[   37.366939] systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+[   37.797216] systemd[1]: modprobe@fuse.service: Deactivated successfully.
+[   38.121294] systemd[1]: Finished modprobe@fuse.service - Load Kernel Module fuse.
+[   38.439864] systemd[1]: Started systemd-journald.service - Journal Service.
+[   41.711745] systemd-journald[124]: Received client request to flush runtime journal.
+[   42.283183] systemd-journald[124]: File /var/log/journal/d281223de578453891437ee64d5ddb5f/system.journal corrupted or uncleanly shut down, renaming and replacing.
+[   44.116934] random: crng init done
+[   89.909487] systemd-journald[124]: Received client request to relinquish /var/log/journal/d281223de578453891437ee64d5ddb5f access.
+[  209.954462] 8<--- cut here ---
+[  210.033751] Unhandled fault: imprecise external abort (0x1c06) at 0xb6f260b4
+[  210.119530] [b6f260b4] *pgd=62ebc835, *pte=20030343, *ppte=20030833
+[  211.006278] 8<--- cut here ---
+[  211.084321] Unhandled fault: imprecise external abort (0x1c06) at 0xb6f5f0b4
+[  211.167849] [b6f5f0b4] *pgd=62eb2835, *pte=20030343, *ppte=20030833
+[  211.251083] 8<--- cut here ---
+[  211.334931] Unhandled fault: imprecise external abort (0x1c06) at 0xb6f5f0b4
+[  211.424717] [b6f5f0b4] *pgd=62c00835, *pte=00000000, *ppte=00000000
+[  228.246754] 8<--- cut here ---
+[  228.324086] Unhandled fault: imprecise external abort (0x1c06) at 0xb6f970b4
+[  228.407146] [b6f970b4] *pgd=60bd1835, *pte=20030343, *ppte=20030833
+[  229.287284] 8<--- cut here ---
+[  229.363652] Unhandled fault: imprecise external abort (0x1c06) at 0xb6fc80b4
+[  229.444725] [b6fc80b4] *pgd=62ea9835, *pte=20030343, *ppte=20030833
+[  229.524773] 8<--- cut here ---
+[  229.599971] Unhandled fault: imprecise external abort (0x1c06) at 0xb6fc80b4
+[  229.680656] [b6fc80b4] *pgd=61e1b835, *pte=00000000, *ppte=00000000
+[  230.053967] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
+[  230.370020] systemd[1]: Stopped systemd-journald.service - Journal Service.
+[  230.557084] systemd[1]: systemd-journald.service: Consumed 4.897s CPU time.
+[  230.721996] systemd[1]: systemd-journald-audit.socket - Journal Audit Socket was skipped because of an unmet condition check (ConditionSecurity=audit).
+[  231.185852] systemd[1]: Starting systemd-journald.service - Journal Service...
+[  233.146470] systemd-journald[923]: File /run/log/journal/d281223de578453891437ee64d5ddb5f/system.journal corrupted or uncleanly shut down, renaming and replacing.
+[  233.389105] systemd[1]: Started systemd-journald.service - Journal Service.
+TB_4048958_2115971343852667_END

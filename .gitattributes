@@ -1,1 +1,3 @@
 *.patch -whitespace
+docs/evidence/green1-stock-mixer_paths.xml -whitespace
+docs/evidence/green1-v16-devmem-abort-console.txt -whitespace

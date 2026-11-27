@@ -17,6 +17,9 @@ EMMC = BOOT / "emmc-access"
 ARMBIAN = BOOT / "armbian-v11"
 ARMBIAN_V12 = BOOT / "armbian-v12"
 ARMBIAN_V14 = BOOT / "armbian-v14"
+ARMBIAN_V15 = BOOT / "armbian-v15-audio"
+ARMBIAN_V16 = BOOT / "armbian-v16-audio"
+ARMBIAN_V17 = BOOT / "armbian-v17-audio"
 PHOTOS = ROOT / "hardware/photos/v5"
 LED_PHOTO = ROOT / "hardware/photos/led-modules/15648.jpg"
 LED_DAUGHTER_PHOTO = ROOT / "hardware/photos/led-modules/15649.jpg"
@@ -159,4 +162,7 @@ if __name__ == "__main__":
     check_armbian_image(ARMBIAN, "green1-armbian-v11-tail", "b6584c19b0b76be8974462af10c895b1d85a959d39cbd54ed081ce876d74b002", "32d3151084f25997d91070bda31ba02d7e7ca424cded57f69e224bd1c36b628b")
     check_armbian_image(ARMBIAN_V12, "green1-armbian-v12-led-tail", "5af5610f1aebd0995e998777762e7e7b036af19f7872bee743f6b9f549e93055", "535b0bfbd4b9d4e46a8b1647ce46533ea9333ef08df5deab462ddb089060efe3")
     check_armbian_image(ARMBIAN_V14, "green1-armbian-v14-sn3199", "d558708f46dbe6867e5637550cb15f7d47ee74c909fa913a8ee326288c48473b", "ccb6b0061723edc90a1ffc020a6d4d085342a061229d8aa1797eaab142bdbeb0")
-    print("Photo, diagnostic resources, and Green1 Armbian v11/v12/v14 image checks passed")
+    check_armbian_image(ARMBIAN_V15, "green1-armbian-v15-audio", "3029cbad67136250d14affac15cc761b156e81337ed27e65664edf3aca133645", "d9af27cdeee6c86f45c2ea3a57a07cff51b68ba1ff0d4e99f42b8d224b91a6b2")
+    check_armbian_image(ARMBIAN_V16, "green1-armbian-v16-audio", "3029cbad67136250d14affac15cc761b156e81337ed27e65664edf3aca133645", "a7871dcc1dcb3f645b87c4552126f0aef6308e4eed8acc37d83cffa51d4115e5")
+    check_armbian_image(ARMBIAN_V17, "green1-armbian-v17-audio", "3029cbad67136250d14affac15cc761b156e81337ed27e65664edf3aca133645", "64cb6071efa8349f0277f3dc7e51290c6a416183f628f1a3de062d34de5050ea")
+    print("Photo, diagnostic resources, and Green1 Armbian v11/v12/v14/v15/v16/v17 image checks passed")

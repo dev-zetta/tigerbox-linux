@@ -1,0 +1,15 @@
+Stock TigerBox music-light reference, 2026-11-27
+Recovery ADB serial: 0123456789ABCDEF
+eMMC CID: 15010038475446345206c14ff47e97e3
+eMMC name: 8GTF4R
+CPU hardware: Rockchip RK3128
+Recovery root mount: rootfs rw; /tmp: tmpfs rw; /metadata: ext4 rw. Only the RAM-backed root and /tmp received temporary shell/BusyBox files for this inspection.
+Live factory sysfs: /sys/bus/i2c/devices/2-0064/driver -> /sys/bus/i2c/drivers/sn3199; /sys/bus/i2c/devices/2-0064/led_debug read 1; /sys/class/leds was empty.
+Live factory device tree: /proc/device-tree/i2c@2005a000/sn3199@64/sdb-gpio = 00 00 00 4e 00 00 00 15 00 00 00 01, identical to the saved stock resource and resolving to gpio3 pin 21.
+User observation at the same time: the small bottom light was on in Recovery. This is visual evidence, not an electrical trace of the ribbon cable.
+
+Offline stock app analysis: the backed-up stock eMMC image at ../tigerbox-stock-2026-11-19-fe168895.Ca04Jj/mmcblk0.img contains /system/priv-app/Tigerbox/Tigerbox.apk. The extracted APK SHA-256 is 8abceb82a064767ca0391b8108f8339480fe14d79b9b8454960760e6c10ebfd3; classes3.dex SHA-256 is a1b1be2986a61495c888f6e06e9ea1e17860bdd0dd57e09bbb7838ed1d032733. Dalvik cross-references show LightControl.isMusicLightEnabled$1 writes ASCII 1 when true and ASCII 0 when false to /sys/bus/i2c/devices/i2c-2/2-0064/led_debug. LightControl.prepareLightsForShutdown$1 writes 0 there. Separate LightControl methods use /sys/devices/pwmleds.$/laohutou_status for tiger-logo intensity and /sys/devices/pwmleds.$/modem_status for button state. This identifies the SN3199 path as the app's music-light control; it does not alone prove every channel-to-LED wire.
+
+Offline factory kernel analysis: the saved factory boot image at ../linux-6.18-ram-boot/artifacts/emmc-6.6-boot-candidate/donor-boot-original.img has SHA-256 e5889ef01ce8c6cf12264be673cd6bda00e052fedbd1169a0da1d1e1868cca78. Its LZO-decompressed raw ARM kernel has SHA-256 0ff4f53cb0f62da9eb5e44e7016918930ceacd672c00ccf0578eb32b068543cc. Disassembly of the SN3199 probe and led_store routines shows that both program the sequence (register,value): (00,01), (03,14), (04,47), (01,07), (07,ff), (08,ff), (08,ff), (26,00), (10,00). The repeated register 08 write is present in the factory binary. led_store with value 0 writes (00,00). These are factory behavior observations, not yet a validated Linux driver implementation.
+
+The manufacturer datasheet https://www.lumissil.com/assets/pdf/core/IS31FL3199_DS.pdf defines register 03 as operation mode (0x14 enables audio modulation), 04 as current/gain (0x47 selects the 40 mA current setting and 21 dB gain), 01 as output enable, 07 and 08 as PWM values, 10 as data update, and 26 as time update. Stock hardware used this sequence; Green1 testing should start with a bounded live trial and restore the chip state on reboot.

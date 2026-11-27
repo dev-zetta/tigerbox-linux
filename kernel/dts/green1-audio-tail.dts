@@ -1,0 +1,49 @@
+/* Green1 factory RK3128 codec, I2S1, and speaker enable pin. */
+/ {
+ green1_sound: codec-sound {
+  compatible = "simple-audio-card";
+  simple-audio-card,name = "green1-rk3128-codec";
+  simple-audio-card,format = "i2s";
+  simple-audio-card,mclk-fs = <256>;
+  simple-audio-card,cpu {
+   sound-dai = <&i2s_8ch>;
+  };
+  simple-audio-card,codec {
+   sound-dai = <&codec>;
+  };
+ };
+};
+
+&i2s_8ch {
+ pinctrl-names = "default";
+ pinctrl-0 = <&i2s1_bus>;
+ status = "okay";
+};
+
+&codec {
+ #sound-dai-cells = <0>;
+ pinctrl-names = "default";
+ pinctrl-0 = <&green1_spk_ctl_gpio &green1_hp_ctl_gpio>;
+ spk-ctl-gpios = <&gpio0 30 0>;
+ hp-ctl-gpios = <&gpio3 20 0>;
+ spk-mute-delay = <50>;
+ hp-mute-delay = <10>;
+ rk312x_for_mid = <1>;
+ is_rk3128 = <1>;
+ spk_volume = <23>;
+ hp_volume = <23>;
+ capture_volume = <23>;
+ codec_hp_det = <1>;
+ status = "okay";
+};
+
+&pinctrl {
+ green1_codec_pins {
+  green1_spk_ctl_gpio: spk-ctl-gpio {
+   rockchip,pins = <0 30 0 &pcfg_pull_none>;
+  };
+  green1_hp_ctl_gpio: hp-ctl-gpio {
+   rockchip,pins = <3 20 0 &pcfg_pull_none>;
+  };
+ };
+};
