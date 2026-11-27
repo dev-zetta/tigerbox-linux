@@ -59,7 +59,11 @@ def main() -> None:
     parser.add_argument("zimage", type=Path)
     parser.add_argument("dtb", type=Path)
     parser.add_argument("output_prefix", type=Path)
+    parser.add_argument("--target-cid", default="15010038475446345206f710fe168895")
+    parser.add_argument("--label", default="Green1")
     args = parser.parse_args()
+    assert len(args.target_cid) == 32 and all(c in "0123456789abcdef" for c in args.target_cid)
+    assert args.label.isascii() and len(args.label) <= 14
 
     current_resource = (HERE / "green1-resource-stub-4m.img").read_bytes()
     old_stub = (HERE / "uboot-resource-boot-stub.bin").read_bytes()
@@ -72,7 +76,7 @@ def main() -> None:
     dtb = args.dtb.read_bytes()
     assert kernel[0x24:0x28] == b"\x18\x28\x6f\x01", "Expected an ARM zImage"
     assert dtb[:4] == b"\xd0\x0d\xfe\xed" and BOOTARGS_TAIL in dtb
-    wrapped = uimage(kernel, b"Green1 Armbian 6.6.89")
+    wrapped = uimage(kernel, f"{args.label} Armbian 6.6.89".encode("ascii"))
     assert len(wrapped) < 0x800000, "uImage must not overlap the DTB load address"
     kernel_sectors = sectors(len(wrapped))
     dtb_sectors = sectors(len(dtb))
@@ -109,7 +113,7 @@ def main() -> None:
     outputs["stub"].write_bytes(stage)
     outputs["patch_sector"].write_bytes(patch_sector)
     manifest = {
-        "target_emmc_cid": "15010038475446345206f710fe168895",
+        "target_emmc_cid": args.target_cid,
         "current_resource_sha256": RESOURCE_SHA256,
         "resource_physical_lba": 24576,
         "resource_sectors": 8192,

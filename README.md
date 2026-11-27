@@ -18,7 +18,10 @@ GitHub Actions [validates the device table and tested artifacts](.github/workflo
 | eMMC access | Writable ext4 root mounted from `/dev/mmcblk0p2` | [CID, partition, and image readback](docs/evidence/green1-armbian-v11-cold-boot.txt) |
 | Armbian userspace | v11 systemd PID 1, `multi-user.target` and `graphical.target` active, persistent journal; no failed units after live service fixes | [Service capture](docs/evidence/green1-armbian-v11-services.txt) and [service fixes](docs/green1-first-login-services.md) |
 | LEDs and time | v12 GPIO LED channels and v14 SN3199 controller booted; bottom light channel still unconfirmed; Chrony active, NTP unsynchronized without network; host UTC saved with fake-hwclock | [First-login and service record](docs/green1-first-login-services.md) and [SN3199 factory evidence](docs/evidence/green1-sn3199-factory.txt) |
-| Wi-Fi, audio, touch, UI | Not yet qualified for this Linux image | Track each feature per board revision and CID |
+| Wi-Fi, touch, UI | Not yet qualified for this Linux image | Track each feature per board revision and CID |
+| Audio | Green1 v17 headphones played; its speakers remained silent. Red1NC played the same WAV loudly through SPKL under the Green1 v17 kernel in RAM. Black1's speakers played under stock Recovery but remained silent under Linux. | [Matched speaker comparison](docs/evidence/green1-red1nc-speaker-comparison-2026-11-27.md) |
+
+Black1 and Red1NC are experimental units and are not currently in a verified normal boot state. The [incident record](docs/black1-red1nc-incident-2026-11-28.md) lists every relevant eMMC write, what was read back, and the unresolved recovery boundary. Do not reuse those write recipes on another unit until its CID, raw sector map, and a working readback path have been established.
 
 ## Working rule
 
