@@ -76,7 +76,6 @@ def main() -> None:
     for payload in (kernel, ramdisk, bytes(resource)):
         image_id.update(payload)
         image_id.update(struct.pack("<I", len(payload)))
-    image_id.update(struct.pack("<I", 0))
     header[576:608] = image_id.digest().ljust(32, b"\0")
 
     image = (bytes(header) + kernel.ljust(rounded(len(kernel)), b"\0")
