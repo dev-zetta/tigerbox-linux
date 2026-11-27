@@ -7,9 +7,23 @@ busybox=$(realpath "${TIGERBOX_STATIC_BUSYBOX:?Set TIGERBOX_STATIC_BUSYBOX to a 
 output=$(realpath -m "${1:?Pass an output directory}")
 test "$(git -C "$source_tree" rev-parse HEAD)" = 8a5430519119dd31a8e4df435eef82d8704f09ef
 test "$(sha256sum "$busybox" | cut -d' ' -f1)" = 0a58280553462be5d8064f510a8abceef2610fb549d82f52027bcfc9cbdf9d1d
-for patch in panel-factory-reset-preamble rk3126-vop-win0-primary-tigerbox rk3128-vop-zero-dotclock rk312x-dpi-de-polarity; do
-    git -C "$source_tree" apply --reverse --check "$here/patches/$patch.patch"
-done
+case ${TIGERBOX_SOURCE_PROFILE:-patched} in
+    clean)
+        git -C "$source_tree" diff --quiet
+        ;;
+    patched)
+        for patch in panel-factory-reset-preamble rk3126-vop-win0-primary-tigerbox rk3128-vop-zero-dotclock rk312x-dpi-de-polarity; do
+            git -C "$source_tree" apply --reverse --check "$here/patches/$patch.patch"
+        done
+        if [[ ${TIGERBOX_KEEP_DCLK_PARENT:-0} == 1 ]]; then
+            git -C "$source_tree" apply --reverse --check "$here/patches/rk3128-vop-keep-parent.patch"
+        fi
+        ;;
+    *)
+        printf 'Unknown TIGERBOX_SOURCE_PROFILE\n' >&2
+        exit 1
+        ;;
+esac
 
 mkdir -p "$output"
 manifest="$output/initramfs.list"
@@ -38,7 +52,8 @@ file /bin/usb-console $here/initramfs/usb-console-emmc 0755 0 0
 EOF
 
 cp "$here/config/green1-emmc-ram.config" "$output/.config"
-"$source_tree/scripts/config" --file "$output/.config" --set-str INITRAMFS_SOURCE "$manifest"
+"$source_tree/scripts/config" --file "$output/.config" --set-str INITRAMFS_SOURCE "$manifest" \
+    --set-str LOCALVERSION "${TIGERBOX_EMMC_VERSION:--tigerbox-emmc-test}"
 export ARCH=arm CROSS_COMPILE="${CROSS_COMPILE:-arm-none-eabi-}" LOCALVERSION=
 export KBUILD_BUILD_USER=tigerbox KBUILD_BUILD_HOST=armv7-builder KBUILD_BUILD_VERSION=1
 export KBUILD_BUILD_TIMESTAMP='Thu Nov 26 00:00:00 UTC 2026'

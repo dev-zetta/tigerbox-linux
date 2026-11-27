@@ -1,0 +1,41 @@
+{
+  "resource_physical_lba": 24576,
+  "uboot_lba_bias": 8192,
+  "stub_bytes": 276,
+  "stub_sha256": "bbb532f1097e40c3694be9e3d1bf17acc9f64726a4e76a6daa79af3d0ab29d5d",
+  "resource_sha256": "1a640782c0c99ae74533819b9ddbf717d87797a7def7ec87e7af7a775bb70fec",
+  "entries": {
+    "rk-kernel.dtb": {
+      "resource_sector": 5,
+      "physical_lba": 24581,
+      "uboot_logical_lba": 16389,
+      "bytes": 82789,
+      "sectors": 162,
+      "sha256": "5a59d77d384ef6ac7177001e24a9c90bc54b51cb67c698ca96bb9fb08f8d2c23"
+    },
+    "logo.bmp": {
+      "resource_sector": 167,
+      "physical_lba": 24743,
+      "uboot_logical_lba": 16551,
+      "bytes": 1152054,
+      "sectors": 2251,
+      "sha256": "8530caf785019d5723427bb10a28c9bb0d6c0f4c903385aa771ba197850b2a91"
+    },
+    "green1-kernel.uImage": {
+      "resource_sector": 2418,
+      "physical_lba": 26994,
+      "uboot_logical_lba": 18802,
+      "bytes": 2860216,
+      "sectors": 5587,
+      "sha256": "d7c2ad400703c5b979c649f127aa55b3ac331927754a6554c285aa70a9ce63ab"
+    },
+    "green1-linux.dtb": {
+      "resource_sector": 8005,
+      "physical_lba": 32581,
+      "uboot_logical_lba": 24389,
+      "bytes": 35490,
+      "sectors": 70,
+      "sha256": "83322ed07c0319d6a847b01afe372d9b1400f485fee3b60471176d23ee3a9a33"
+    }
+  }
+}

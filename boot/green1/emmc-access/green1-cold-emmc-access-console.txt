@@ -1,0 +1,44 @@
+TigerBox Green1
+/bin/sh: TigerBox: not found
+ram-test#
+ram-test#
+ram-test#
+ram-test#
+ram-test#
+ram-test# DT
+/bin/sh: DT: not found
+ram-test#
+ram-test# Re
+/bin/sh: Re: not found
+ram-test#
+ram-test# mm
+/bin/sh: mm: not found
+ram-test#
+ram-test#
+ram-test#
+ram-test#
+ram-test#
+ram-test# Bu
+/bin/sh: Bu: not found
+ram-test#
+ram-test# Enter 'help' f
+/bin/sh: Enter: not found
+ram-test#
+ram-test# printf '%s\n' 'TB_3862162_2095019274293021_BEGIN'; uname -r; cat /sys/
+
+class/block/mmcblk0/device/cid; cat /sys/block/mmcblk0/force_ro; cat /sys/block/
+
+mmcblk0/stat; cat /sys/class/graphics/fb0/virtual_size; cat /sys/class/graphics/
+
+fbcon/rotate; cat /proc/cmdline; echo GREEN1 COLD EMMC OK >/dev/tty1; printf '%s
+
+\n' 'TB_3862162_2095019274293021_END'
+TB_3862162_2095019274293021_BEGIN
+6.6.89-tigerbox-emmc-clean
+15010038475446345206f710fe168895
+1
+       1        0        8        1        0        0        0        0        0        0        1        0        0        0        0        0        0
+480,800
+1
+console=tty0 console=ttyS2,115200n8 rdinit=/init maxcpus=1 clk_ignore_unused consoleblank=0 cma=8M fbcon=rotate:1
+TB_3862162_2095019274293021_END

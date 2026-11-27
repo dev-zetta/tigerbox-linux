@@ -1,10 +1,10 @@
 # TigerBox Linux
 
-This repository tracks the TigerBox Touch 1231 Linux port, tested hardware, boot sources, and compact evidence. The first hardware milestone is Linux 6.6.89 booting from Green1's eMMC through its factory-signed U-Boot, with a USB shell and readable upright LCD console after a full power-off. See [the Green1 boot record](docs/green1-cold-boot.md) for what was tested and what remains incomplete.
+This repository tracks the TigerBox Touch 1231 Linux port, tested hardware, boot sources, and compact evidence. Green1 now cold boots Linux 6.6.89 from its eMMC through factory-signed U-Boot, with a USB shell, visible LCD text, and read-only access to its eMMC. See [the current Green1 test record](docs/green1-emmc-diagnostic.md) and [the earlier boot record](docs/green1-cold-boot.md) for the exact artifacts and remaining limits.
 
 The [device inventory](devices/README.md) is keyed by eMMC CID, with a separate row for a photographed V5 board that has not been matched to a CID. The [revision matrix](hardware/REVISIONS.md) records confirmed differences and leaves V3/V4 details open until a board is inspected. [Photos and chip inventory](hardware/photos/v5/PCB-INVENTORY.md) preserve the original V5 evidence.
 
-The [boot directory](boot/green1/) contains the tested resource image, kernel uImage, DTB, manifest, and sources for the signed-U-Boot handoff. The [kernel directory](kernel/README.md) records the exact upstream commit, the tested configuration and DTB, and the remaining rebuild qualification. Large raw eMMC backups, the Armbian root image, full build trees, and failed intermediate artifacts remain in the adjacent archive workspace; [archive checksums](archive/README.md) identify them without importing tens of gigabytes into Git.
+The [boot directory](boot/green1/) contains the original verified resource and [the current eMMC-access image](boot/green1/emmc-access/README.md), with their kernel uImages, DTBs, manifests, and signed-U-Boot handoff sources. The [kernel directory](kernel/README.md) records the exact upstream commit, configurations, and build recipe. Large raw eMMC backups, the Armbian root image, full build trees, and failed intermediate artifacts remain in the adjacent archive workspace; [archive checksums](archive/README.md) identify them without importing tens of gigabytes into Git.
 
 GitHub Actions [validates the device table and tested artifacts](.github/workflows/validate.yml) on pushes and pull requests. A version tag triggers an [unpublished draft release](.github/workflows/draft-release.yml) for review; no tag or release is created by ordinary commits. The release notes explicitly limit the current package to Green1's diagnostic image.
 
@@ -12,10 +12,11 @@ GitHub Actions [validates the device table and tested artifacts](.github/workflo
 
 | Area | Status | Evidence or next gate |
 | --- | --- | --- |
-| Signed boot chain | Green1 cold boots Linux 6.6.89 from eMMC | [Cold boot record](docs/green1-cold-boot.md) |
-| LCD console | Readable and upright on Green1 | 480×800 scanout with console rotation 1; operator confirmed after cold boot |
-| USB console | Working CDC ACM shell on Green1 | [Cold boot capture](boot/green1/green1-cold-emmc-boot-console.txt) |
-| Armbian userspace | Root filesystem is on eMMC but is not mounted by this image | [RAM eMMC diagnostic](docs/green1-emmc-diagnostic.md) is built; validate it on Green1 before a cold-boot update |
+| Signed boot chain | Green1 cold boots Linux 6.6.89 from eMMC | [Current cold boot record](docs/green1-emmc-diagnostic.md) |
+| LCD console | Readable and upright in RAM; text visible after current cold boot | 480×800 scanout with console rotation 1; operator observation recorded separately |
+| USB console | Working CDC ACM shell on Green1 | [Current cold boot capture](boot/green1/emmc-access/green1-cold-emmc-access-console.txt) |
+| eMMC access | Green1 cold kernel exposes `mmcblk0` and exact CID with `force_ro=1` | [eMMC access record](docs/green1-emmc-diagnostic.md); bounded read passed with zero written sectors |
+| Armbian userspace | Root filesystem is on eMMC but is not mounted by this image | Add partition mapping, ext4, and read-only root mount before enabling writes |
 | Wi-Fi, audio, touch, UI | Not yet qualified for this Linux image | Track each feature per board revision and CID |
 
 ## Working rule

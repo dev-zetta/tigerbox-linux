@@ -21,19 +21,28 @@ jobs:
         run: |
           python3 tools/render_devices.py --check
           python3 tools/check_repository.py
-      - name: Package Green1 experimental image
+      - name: Package Green1 eMMC-access image
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           mkdir -p dist
           tar -czf "dist/tigerbox-green1-${RELEASE_TAG}.tar.gz" \
+            boot/green1/emmc-access/green1-resource-stub-4m.img \
+            boot/green1/emmc-access/green1-resource-stub-layout.json \
+            boot/green1/emmc-access/green1-linux-6.6.89.uImage \
+            boot/green1/emmc-access/factory-clock-win0-rotate1.dtb \
+            boot/green1/emmc-access/build-green1-resource-stub.py \
+            boot/green1/emmc-access/green1-cold-emmc-access-console.txt \
+            boot/green1/emmc-access/README.md \
             boot/green1/green1-resource-stub-4m.img \
             boot/green1/green1-resource-stub-layout.json \
-            boot/green1/green1-linux-6.6.89.uImage \
-            boot/green1/factory-clock-win0-rotate1.dtb \
-            kernel/config/green1-cold-boot.config \
+            boot/green1/factory-control.dtb \
+            boot/green1/resource-factory-only-4m.img \
+            boot/green1/uboot-resource-boot-stub.S \
+            kernel/config/green1-emmc-ram.config \
+            kernel/dts/green1-emmc.preprocessed.dts \
             devices/inventory.csv \
-            docs/green1-cold-boot.md
+            docs/green1-emmc-diagnostic.md
           sha256sum "dist/tigerbox-green1-${RELEASE_TAG}.tar.gz" > "dist/tigerbox-green1-${RELEASE_TAG}.tar.gz.sha256"
       - name: Create unpublished GitHub release
         env:
@@ -42,5 +51,5 @@ jobs:
         run: |
           gh release create "$RELEASE_TAG" dist/* \
             --draft --verify-tag \
-            --title "$RELEASE_TAG (Green1 experimental)" \
+            --title "$RELEASE_TAG (Green1 eMMC access experimental)" \
             --notes-file docs/RELEASES.md
