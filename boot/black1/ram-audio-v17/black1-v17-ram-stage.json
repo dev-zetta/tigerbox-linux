@@ -1,0 +1,20 @@
+{
+  "dtb_crc32": "cae4fce9",
+  "dtb_destination": "0x61f00000",
+  "dtb_sha256": "aed3919aeb07bae9719da74766ef9cbe1497481ebb2a0ab4d74fea58891cf493",
+  "dtb_size": 37708,
+  "dtb_source_offset": 4232680,
+  "entry_protocol": "ARM r0=0 r1=0xffffffff r2=0x61f00000 PC=0x62000000",
+  "factory_dclk_pre_entry": false,
+  "image_destination": "0x60008000",
+  "image_sha256": "90520edc888d8e05bd257ac92de73602848aa857a3bb216006896406a74442f5",
+  "image_size": 7985728,
+  "kernel_crc32": "1f950357",
+  "kernel_destination": "0x62000000",
+  "kernel_sha256": "ffe0649c302ffe90bb8304d7ee8bb90fb6860c2e493427ae00b8cf0f1b0cb4f9",
+  "kernel_size": 4232176,
+  "kernel_source_offset": 504,
+  "stage_address": "0x60000000",
+  "stage_sha256": "7b6f06ddbbc5466ccd442e1d638ab70d5f51b4f3bb8db615cc61a81cc102c28e",
+  "stage_size": 4270388
+}

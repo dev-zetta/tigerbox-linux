@@ -9,11 +9,12 @@ dtc="$archive/evidence/armbian-pid1-2026-11-27/v17-audio-build/scripts/dtc/dtc"
 zimage="$repo/boot/green1/armbian-v17-audio/kernel-zImage"
 image="$archive/evidence/armbian-pid1-2026-11-27/v17-audio-build/arch/arm/boot/Image"
 dtb="$here/black1.dtb"
-stage="$here/black1-v17-ram-stage.bin"
+stage_prefix="$here/black1-v17-ram-stage"
 
 "$dtc" -q -I dts -O dtb -o "$dtb" "$here/black1.dts"
-bash "$archive/tools/build-maskrom-stage2.sh" "$zimage" "$image" "$dtb" "$stage"
+rm -f "$stage_prefix.bin" "$stage_prefix.elf" "$stage_prefix.json"
+python3 "$archive/artifacts/maskrom-stage2-generic-agent/build.py" "$zimage" "$image" "$dtb" "$stage_prefix"
 printf '%s\n' \
     'aed3919aeb07bae9719da74766ef9cbe1497481ebb2a0ab4d74fea58891cf493  '"$dtb" \
-    'ec21f0ada54b1df0266fe0a172cc778e84ee8518050cf95170a5674c94215a88  '"$stage" |
+    '7b6f06ddbbc5466ccd442e1d638ab70d5f51b4f3bb8db615cc61a81cc102c28e  '"$stage_prefix.bin" |
     sha256sum -c -
