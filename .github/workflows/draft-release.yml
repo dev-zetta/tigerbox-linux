@@ -1,0 +1,46 @@
+name: Prepare draft release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install ARM assembler
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y binutils-arm-none-eabi
+      - name: Validate the tagged artifacts
+        run: |
+          python3 tools/render_devices.py --check
+          python3 tools/check_repository.py
+      - name: Package Green1 experimental image
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist
+          tar -czf "dist/tigerbox-green1-${RELEASE_TAG}.tar.gz" \
+            boot/green1/green1-resource-stub-4m.img \
+            boot/green1/green1-resource-stub-layout.json \
+            boot/green1/green1-linux-6.6.89.uImage \
+            boot/green1/factory-clock-win0-rotate1.dtb \
+            kernel/config/green1-cold-boot.config \
+            devices/inventory.csv \
+            docs/green1-cold-boot.md
+          sha256sum "dist/tigerbox-green1-${RELEASE_TAG}.tar.gz" > "dist/tigerbox-green1-${RELEASE_TAG}.tar.gz.sha256"
+      - name: Create unpublished GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$RELEASE_TAG" dist/* \
+            --draft --verify-tag \
+            --title "$RELEASE_TAG (Green1 experimental)" \
+            --notes-file docs/RELEASES.md

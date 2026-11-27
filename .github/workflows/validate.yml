@@ -1,0 +1,23 @@
+name: Validate TigerBox artifacts
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install ARM assembler
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y binutils-arm-none-eabi
+      - name: Check device table and artifact provenance
+        run: |
+          python3 tools/render_devices.py --check
+          python3 tools/check_repository.py

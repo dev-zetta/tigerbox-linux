@@ -6,6 +6,8 @@ The [device inventory](devices/README.md) is keyed by eMMC CID, with a separate 
 
 The [boot directory](boot/green1/) contains the tested resource image, kernel uImage, DTB, manifest, and sources for the signed-U-Boot handoff. The [kernel directory](kernel/README.md) records the exact upstream commit, the tested configuration and DTB, and the remaining rebuild qualification. Large raw eMMC backups, the Armbian root image, full build trees, and failed intermediate artifacts remain in the adjacent archive workspace; [archive checksums](archive/README.md) identify them without importing tens of gigabytes into Git.
 
+GitHub Actions [validates the device table and tested artifacts](.github/workflows/validate.yml) on pushes and pull requests. A version tag triggers an [unpublished draft release](.github/workflows/draft-release.yml) for review; no tag or release is created by ordinary commits. The release notes explicitly limit the current package to Green1's diagnostic image.
+
 ## Current status
 
 | Area | Status | Evidence or next gate |
@@ -20,4 +22,4 @@ The [boot directory](boot/green1/) contains the tested resource image, kernel uI
 
 Every hardware result is tied to a CID or an explicitly unlinked physical board, an exact artifact hash, and the kind of test performed. A build or emulator check is recorded separately from a physical RAM boot, warm eMMC boot, or cold power-on. Source and documentation changes are committed here; large device images stay in the archive with checksums. See [workflow](docs/WORKFLOW.md).
 
-No remote is configured yet. This is a local repository; publishing binaries derived from factory firmware and choosing a hosting namespace and visibility are separate decisions.
+The GitHub repository is private because this tree includes factory-derived Green1 firmware and device photos. Review those contents and choose a license before making the repository or any release public.
