@@ -1,5 +1,7 @@
 # Red1NC Armbian install checkpoint
 
+**Current checkpoint:** The partial root described below was fully replaced through 256 confirmed Fastboot sparse ranges, and Red1NC reached an Armbian login and banner through a manually staged U-Boot loader. See the [2026-11-28 boot record](red1nc-armbian-boot-2026-11-28.md). The following paragraphs document the earlier failed transfer and recovery sequence, not the current root state.
+
 Red1NC is the disassembled V5 TigerBox identified by eMMC CID `15010038475446345206de9c4852a773`. The user authorized replacing its stock Android with the same Armbian environment as Green1. Its single attached `SPKL` speaker played the reference piano WAV audibly under stock Recovery and under the Linux 6.6.89 RAM diagnostic. Green1 has full Armbian with systemd PID 1, while that Red1NC audio test used an initramfs shell; this installation is intended to remove that environment difference before comparing the speakers again.
 
 Before writing, the host verified Git-ignored local backups `tmp/red1nc/stock-first32m.img` (SHA-256 `ccbe8b9dc01061c586246453ad1aa87ff90f3b4b8c0294122fb61a62c88675c2`), `tmp/red1nc/stock-boot-p6.img` (`e5889ef01ce8c6cf12264be673cd6bda00e052fedbd1169a0da1d1e1868cca78`), and `tmp/red1nc/stock-recovery-p7.img` (`b31983baa7a28a81e97eff84957e3f19641e062f572cfcf2c0becb9d1b9ec7c0`). These are not a full stock eMMC backup. Red1NC's signed 4 MiB U-Boot at physical LBA 16,384–24,575 had SHA-256 `1f224a6a88b81da472e835244ddf91c0f5089d82568fa144b1c1a41aee315483`, identical to Green1's factory U-Boot.
