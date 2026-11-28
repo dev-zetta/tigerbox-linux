@@ -55,19 +55,21 @@ if ! timeout 8s "$xrock" reset maskrom >"$log" 2>&1; then
     exit 3
 fi
 
-reenumerated=0
+maskrom_devnum=
 for ((i=0; i<40; i++)); do
-    if check_usb && [[ $(cat "$usb_port/devnum" 2>/dev/null) != "$before" ]]; then
-        reenumerated=1
-        break
+    if check_usb; then
+        candidate=$(cat "$usb_port/devnum" 2>/dev/null || true)
+        if [[ -n "$candidate" && "$candidate" != "$before" ]]; then
+            maskrom_devnum=$candidate
+            break
+        fi
     fi
     sleep 0.25
 done
-if [[ $reenumerated != 1 ]]; then
+if [[ -z "$maskrom_devnum" ]]; then
     echo "MaskROM did not re-enumerate on $usb_port; stop" >&2
     exit 4
 fi
-maskrom_devnum=$(cat "$usb_port/devnum")
 
 if ! timeout 70s env LD_PRELOAD="$probe" "$xrock" extra maskrom \
     --rc4 on --sram "$ddr" --delay 1000 --dram "$stage" --delay 500 >>"$log" 2>&1; then
@@ -86,9 +88,12 @@ for ((i=0; i<80; i++)); do
             echo "Linux USB gadget appeared on $usb_port; verify Red1NC CID before reading eMMC"
             exit 0
         fi
-    elif check_usb && [[ $(cat "$usb_port/devnum") != "$maskrom_devnum" ]]; then
-        echo "USBplug re-enumerated Rockchip USB on $usb_port; try one read-only sector request"
-        exit 0
+    elif check_usb; then
+        candidate=$(cat "$usb_port/devnum" 2>/dev/null || true)
+        if [[ -n "$candidate" && "$candidate" != "$maskrom_devnum" ]]; then
+            echo "USBplug re-enumerated Rockchip USB on $usb_port; try one read-only sector request"
+            exit 0
+        fi
     fi
     sleep 0.25
 done
