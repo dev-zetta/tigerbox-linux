@@ -15,9 +15,12 @@ from datetime import datetime, timezone
 REPO = Path(__file__).resolve().parents[1]
 IMAGE = REPO / "tmp/red1nc/armbian-root-2g.img"
 PROGRESS = REPO / "tmp/red1nc/fastboot-sparse-root-progress.json"
+PROVISIONED_IMAGE = REPO / "tmp/fleet/armbian-root-2g-provisioned.img"
+PROVISIONED_PROGRESS = REPO / "tmp/red1nc/fastboot-provisioned-root-progress.json"
 FASTBOOT = Path("/home/gmax/platform-tools/fastboot")
 SERIAL = "ciRj397QhipnJX4ow8apQd"
 IMAGE_SHA256 = "53461641fcafd1645620d07f2954f83f0b2a9b55acd1102e074d38095b2de163"
+PROVISIONED_SHA256 = "c93db66dd7ba7a552d9ec5d5010f001d35e565cc9dae694eb82fc01a0b473746"
 IMAGE_SIZE = 2 * 1024 * 1024 * 1024
 CHUNK_SIZE = 8 * 1024 * 1024
 BLOCK_SIZE = 4096
@@ -46,13 +49,14 @@ def check_device():
             raise RuntimeError(f"Unexpected {name}: {output.strip()}")
 
 
-def verify_image():
-    if IMAGE.stat().st_size != IMAGE_SIZE:
+def verify_image(image, expected_sha256):
+    if image.stat().st_size != IMAGE_SIZE:
         raise RuntimeError("Root image size changed")
-    digest = hashlib.file_digest(IMAGE.open("rb"), "sha256").hexdigest()
-    if digest != IMAGE_SHA256:
+    with image.open("rb") as source:
+        digest = hashlib.file_digest(source, "sha256").hexdigest()
+    if digest != expected_sha256:
         raise RuntimeError(f"Root image hash changed: {digest}")
-    subprocess.run(["e2fsck", "-fn", str(IMAGE)], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run(["e2fsck", "-fn", str(image)], check=True, stdout=subprocess.DEVNULL)
 
 
 def sparse_payload(index, data):
@@ -71,22 +75,37 @@ def main():
     parser.add_argument("start", type=int, help="first 8 MiB range to write, 0 through 255")
     parser.add_argument("stop", type=int, help="exclusive last 8 MiB range, 1 through 256")
     parser.add_argument("--force-reflash", action="store_true", help="allow overwriting Red1NC's already booted and resized filesystem")
+    parser.add_argument("--provisioned", action="store_true", help="use the pinned 2 GiB image containing the private shared root password")
+    parser.add_argument("--replace-live-root", action="store_true", help="explicitly replace Red1NC's expanded live root, including its boot logs")
     args = parser.parse_args()
     if not (0 <= args.start < args.stop <= CHUNK_COUNT):
         parser.error("expected 0 <= start < stop <= 256")
-    if PROGRESS.exists() and not args.force_reflash:
-        previous = json.loads(PROGRESS.read_text())
-        if previous.get("last_confirmed_index") == CHUNK_COUNT - 1:
-            raise RuntimeError("All 256 ranges were already written and Red1NC has booted Armbian; refusing to overwrite its resized filesystem")
-    verify_image()
+    image = PROVISIONED_IMAGE if args.provisioned else IMAGE
+    expected_sha256 = PROVISIONED_SHA256 if args.provisioned else IMAGE_SHA256
+    progress_file = PROVISIONED_PROGRESS if args.provisioned else PROGRESS
+    if args.provisioned and not args.replace_live_root:
+        raise RuntimeError("Provisioned image replaces the expanded live root and logs; pass --replace-live-root")
+    if args.provisioned and (image.stat().st_mode & 0o077):
+        raise RuntimeError("Provisioned image must be private (mode 0600)")
+    if progress_file.exists():
+        previous = json.loads(progress_file.read_text())
+        if previous.get("image_sha256") != expected_sha256 or previous.get("fastboot_serial") != SERIAL or previous.get("chunk_size") != CHUNK_SIZE:
+            raise RuntimeError("Progress record does not match this image and device")
+        if previous.get("last_confirmed_index") == CHUNK_COUNT - 1 and not args.force_reflash:
+            raise RuntimeError("All 256 ranges were already written; refusing to overwrite the root again")
+        if args.start != previous.get("last_confirmed_index", -2) + 1 and not args.force_reflash:
+            raise RuntimeError("Resume must begin at the next unconfirmed 8 MiB range")
+    elif args.start != 0:
+        raise RuntimeError("A new image transfer must begin at range zero")
+    verify_image(image, expected_sha256)
     check_device()
-    print(f"Red1NC root image and Fastboot identity verified; writing ranges [{args.start}, {args.stop})", flush=True)
-    with IMAGE.open("rb") as source:
+    print(f"Red1NC root image {expected_sha256} and Fastboot identity verified; writing ranges [{args.start}, {args.stop})", flush=True)
+    with image.open("rb") as source:
         for index in range(args.start, args.stop):
             source.seek(index * CHUNK_SIZE)
             data = source.read(CHUNK_SIZE)
             payload = sparse_payload(index, data)
-            with tempfile.NamedTemporaryFile(prefix="red1nc-root-range-", suffix=".sparse", dir=IMAGE.parent, delete=False) as temp:
+            with tempfile.NamedTemporaryFile(prefix="red1nc-root-range-", suffix=".sparse", dir=image.parent, delete=False) as temp:
                 temp.write(payload)
                 temp.flush()
                 os.fsync(temp.fileno())
@@ -98,13 +117,13 @@ def main():
                 progress = {
                     "device": "Red1NC",
                     "fastboot_serial": SERIAL,
-                    "image_sha256": IMAGE_SHA256,
+                    "image_sha256": expected_sha256,
                     "chunk_size": CHUNK_SIZE,
                     "last_confirmed_index": index,
                     "last_confirmed_at_utc": datetime.now(timezone.utc).isoformat(),
                     "verification": "Fastboot OKAY for sparse range; raw eMMC readback pending",
                 }
-                PROGRESS.write_text(json.dumps(progress, indent=2) + "\n")
+                progress_file.write_text(json.dumps(progress, indent=2) + "\n")
                 if index == args.start or index % 8 == 7 or index + 1 == args.stop:
                     print(f"Confirmed Fastboot range {index + 1}/{CHUNK_COUNT}", flush=True)
             finally:

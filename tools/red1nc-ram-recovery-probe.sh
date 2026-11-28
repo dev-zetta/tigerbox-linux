@@ -35,6 +35,13 @@ case "$mode" in
     *) echo "usage: $0 [linux|linux-small|usbplug]" >&2; exit 2 ;;
 esac
 log="$repo_root/tmp/red1nc/recovery-ram-$mode-$(date -u +%Y%m%dT%H%M%SZ).log"
+probe=${RED1NC_TRANSFER_PROBE:-}
+if [[ -n "$probe" ]]; then
+    [[ "$probe" == "$repo_root/tmp/red1nc/xrock-transfer-observe.so" && -r "$probe" ]] || {
+        echo "Expected the local transfer observer at $repo_root/tmp/red1nc/xrock-transfer-observe.so" >&2
+        exit 2
+    }
+fi
 
 check_usb() {
     [[ -r "$usb_port/devnum" &&
@@ -88,7 +95,9 @@ case "$version" in
     *) echo "Unexpected Rockchip USB version $version; stop" >&2; exit 2 ;;
 esac
 
-if ! timeout 70s "$xrock" extra maskrom \
+upload=("$xrock")
+if [[ -n "$probe" ]]; then upload=(env LD_PRELOAD="$probe" "$xrock"); fi
+if ! timeout 70s "${upload[@]}" extra maskrom \
     --rc4 on --sram "$ddr" --delay 1000 --dram "$stage" --delay 500 >>"$log" 2>&1; then
     cat "$log"
     echo "Bounded RAM upload failed; do not infer a Linux boot" >&2
