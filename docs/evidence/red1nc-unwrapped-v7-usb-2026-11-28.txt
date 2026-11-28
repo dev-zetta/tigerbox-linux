@@ -1,0 +1,5 @@
+2026-11-28T03:11:34+01:00 gmax-rig1 kernel: usb 1-1: USB disconnect, device number 67
+2026-11-28T03:11:35+01:00 gmax-rig1 kernel: usb 1-1: new high-speed USB device number 68 using xhci_hcd
+2026-11-28T03:11:35+01:00 gmax-rig1 kernel: usb 1-1: New USB device found, idVendor=2207, idProduct=310c, bcdDevice= 1.00
+2026-11-28T03:11:35+01:00 gmax-rig1 kernel: usb 1-1: New USB device strings: Mfr=0, Product=0, SerialNumber=0
+2026-11-28T03:12:20+01:00 gmax-rig1 kernel: usb 1-1: USB disconnect, device number 68

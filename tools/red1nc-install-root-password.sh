@@ -23,6 +23,15 @@ uuid=$(dd if="$partition" bs=512 skip=2 count=1 2>/dev/null |
 [ "$uuid" = f62d9d2cb89346f9aa32e88eb95437ee ]
 ! grep -q "^$partition " /proc/mounts
 
+cleanup() {
+    sync
+    umount "$mountpoint" 2>/dev/null || true
+    echo 1 >"$sys/force_ro" 2>/dev/null || true
+    blockdev --setro "$disk" 2>/dev/null || true
+    rm -f "$hashfile" /tmp/red1nc-shadow-before
+}
+trap cleanup EXIT
+
 echo 0 >"$sys/force_ro"
 blockdev --setrw "$disk"
 blockdev --setrw "$partition"
@@ -47,4 +56,5 @@ umount "$mountpoint"
 echo 1 >"$sys/force_ro"
 blockdev --setro "$disk"
 rm -f "$hashfile" /tmp/red1nc-shadow-before
+trap - EXIT
 printf 'RED1NC_ROOT_PASSWORD_VERIFIED\n'

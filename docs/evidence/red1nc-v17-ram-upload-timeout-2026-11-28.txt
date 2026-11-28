@@ -1,0 +1,15 @@
+transfer probe: begin code=0x471
+transfer probe: SRAM request offset=0 bytes=4096
+transfer probe: SRAM request offset=4096 bytes=1842
+transfer probe: phase complete code=0x471 sent=5938
+transfer probe: begin code=0x472
+transfer probe: code=0x472 sent=524288
+transfer probe: code=0x472 sent=1048576
+transfer probe: code=0x472 sent=1572864
+transfer probe: code=0x472 sent=2097152
+transfer probe: code=0x472 sent=2621440
+transfer probe: code=0x472 sent=3145728
+transfer probe: code=0x472 sent=3670016
+transfer probe: code=0x472 sent=4194304
+transfer probe: failed code=0x472 sent=4268032 requested=2390 result=-7
+transfer probe: final code=0x472 sent=4268032

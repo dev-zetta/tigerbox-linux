@@ -1,5 +1,7 @@
 # Red1NC Armbian v17 candidate
 
+**Historical build and install notes.** Red1NC later booted Armbian from its expanded eMMC root after the full Fastboot transfer; follow the [current recovery runbook](../../../docs/DEVICE-RECOVERY-RUNBOOK.md) before using any script in this directory. The paragraphs below preserve why earlier candidates and writes failed.
+
 **Current checkpoint:** The 2 GiB root was subsequently transferred in 256 confirmed Fastboot sparse ranges, and the manually staged eMMC loader reached Armbian's full LCD login and banner. See the [2026-11-28 boot record](../../../docs/red1nc-armbian-boot-2026-11-28.md). The failure descriptions below are historical; automatic cold boot and stable USB console still need verification. Do not rerun the old root stream or layout installers.
 
 This package targets only Red1NC, eMMC CID `15010038475446345206de9c4852a773`. It is an **incomplete experimental install**, not a validated cold-boot release. The [install record](../../../docs/red1nc-armbian-install.md) states which regions were actually written and what failed. The package contains no replacement signed IDB or U-Boot; a later Loader write may nevertheless have overlapped signed U-Boot if that Loader applies an LBA bias, and the device has not been read back since that command.

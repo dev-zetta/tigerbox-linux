@@ -1,6 +1,8 @@
 #define _GNU_SOURCE
 /* Preload only into xrock's RAM upload command. Reports Rockchip CODE471/472
- * USB control-transfer progress and fails on a short or timed-out transfer. */
+ * USB control-transfer progress and fails on a short transfer. Preserve
+ * xrock's per-request timeout exactly; a forced timeout broke Red1NC's final
+ * upload requests in earlier diagnostics. Use an outer command bound. */
 #include <dlfcn.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -38,8 +40,9 @@ int libusb_control_transfer(void *handle, uint8_t request_type, uint8_t request,
     }
     if (request == 0x0c && index == 0x471)
         fprintf(stderr, "transfer probe: SRAM request offset=%llu bytes=%u\n", completed, length);
-    if (request == 0x0c && timeout == 0)
-        timeout = 5000;
+    if (request == 0x0c && length < 4096)
+        fprintf(stderr, "transfer probe: final request code=0x%x offset=%llu bytes=%u timeout=%u\n",
+                index, completed, length, timeout);
     int result = original(handle, request_type, request, value, index, data,
                           length, timeout);
     if (request == 0x0c) {

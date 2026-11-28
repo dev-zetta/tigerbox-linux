@@ -1,5 +1,7 @@
 # Red1NC recovery plan
 
+**Historical recovery sequence.** The current operating procedure and stop conditions are in the [working runbook](DEVICE-RECOVERY-RUNBOOK.md). Do not repeat the earlier layout or root writes described here.
+
 **Current checkpoint:** Red1NC reached the full Armbian login and banner after all 256 Fastboot root ranges were written and a RAM-staged U-Boot loader started the eMMC kernel. See the [2026-11-28 boot record](red1nc-armbian-boot-2026-11-28.md). The older partial-root and failed-recovery descriptions below are retained as chronology; they no longer describe the current root state. Automatic cold boot and stable USB access remain to be verified.
 
 Red1NC is the V5 unit with eMMC CID `15010038475446345206de9c4852a773`. The [incident record](black1-red1nc-incident-2026-11-28.md) describes its partial Armbian root and the Loader write whose physical address could not be read back. Its first 32 MiB, factory boot p6, and Recovery p7 backups are local and Git-ignored. This plan restores a verified boot path, not necessarily the complete factory Android system, because the full Android user partition was not backed up.

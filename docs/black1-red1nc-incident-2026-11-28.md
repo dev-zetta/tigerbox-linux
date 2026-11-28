@@ -1,5 +1,7 @@
 # Black1 and Red1NC boot incident, 2026-11-28
 
+**Historical incident record.** Red1NC later reached an Armbian login through a manually staged eMMC loader; its root was no longer partial. Its automatic cold boot and USB console still need repair. For the current state and next action, use the [working runbook](DEVICE-RECOVERY-RUNBOOK.md) and [Red1NC boot checkpoint](red1nc-armbian-boot-2026-11-28.md). The table and sequence below describe the earlier incident checkpoint.
+
 This record separates observed hardware behavior from explanations. The user authorized experimentation on Black1 and Red1NC, but the present outcome has cost repeated manual resets and has left neither unit in a verified normal boot state. No further eMMC write or physical reset is part of this audit.
 
 | Unit | Identity and previously proved state | eMMC changes | Last verified state |
