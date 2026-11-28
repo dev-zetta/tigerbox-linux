@@ -17,10 +17,13 @@ IMAGE = REPO / "tmp/red1nc/armbian-root-2g.img"
 PROGRESS = REPO / "tmp/red1nc/fastboot-sparse-root-progress.json"
 PROVISIONED_IMAGE = REPO / "tmp/fleet/armbian-root-2g-provisioned.img"
 PROVISIONED_PROGRESS = REPO / "tmp/red1nc/fastboot-provisioned-root-progress.json"
+AUDIO_IMAGE = REPO / "tmp/red1nc/armbian-root-2g-audio-smoke-v3.img"
+AUDIO_PROGRESS = REPO / "tmp/red1nc/fastboot-audio-smoke-v3-root-progress.json"
 FASTBOOT = Path("/home/gmax/platform-tools/fastboot")
 SERIAL = "ciRj397QhipnJX4ow8apQd"
 IMAGE_SHA256 = "53461641fcafd1645620d07f2954f83f0b2a9b55acd1102e074d38095b2de163"
 PROVISIONED_SHA256 = "c93db66dd7ba7a552d9ec5d5010f001d35e565cc9dae694eb82fc01a0b473746"
+AUDIO_SHA256 = "675bb6e8b092821e02eac8d627f7e173f4c70e91746309453550b17f701a7d6b"
 IMAGE_SIZE = 2 * 1024 * 1024 * 1024
 CHUNK_SIZE = 8 * 1024 * 1024
 BLOCK_SIZE = 4096
@@ -76,17 +79,23 @@ def main():
     parser.add_argument("stop", type=int, help="exclusive last 8 MiB range, 1 through 256")
     parser.add_argument("--force-reflash", action="store_true", help="allow overwriting Red1NC's already booted and resized filesystem")
     parser.add_argument("--provisioned", action="store_true", help="use the pinned 2 GiB image containing the private shared root password")
+    parser.add_argument("--audio-smoke", action="store_true", help="use the pinned private Red1NC Armbian audio-test image")
     parser.add_argument("--replace-live-root", action="store_true", help="explicitly replace Red1NC's expanded live root, including its boot logs")
     args = parser.parse_args()
     if not (0 <= args.start < args.stop <= CHUNK_COUNT):
         parser.error("expected 0 <= start < stop <= 256")
-    image = PROVISIONED_IMAGE if args.provisioned else IMAGE
-    expected_sha256 = PROVISIONED_SHA256 if args.provisioned else IMAGE_SHA256
-    progress_file = PROVISIONED_PROGRESS if args.provisioned else PROGRESS
-    if args.provisioned and not args.replace_live_root:
-        raise RuntimeError("Provisioned image replaces the expanded live root and logs; pass --replace-live-root")
-    if args.provisioned and (image.stat().st_mode & 0o077):
-        raise RuntimeError("Provisioned image must be private (mode 0600)")
+    if args.provisioned and args.audio_smoke:
+        parser.error("choose only one private image")
+    if args.audio_smoke:
+        image, expected_sha256, progress_file = AUDIO_IMAGE, AUDIO_SHA256, AUDIO_PROGRESS
+    elif args.provisioned:
+        image, expected_sha256, progress_file = PROVISIONED_IMAGE, PROVISIONED_SHA256, PROVISIONED_PROGRESS
+    else:
+        image, expected_sha256, progress_file = IMAGE, IMAGE_SHA256, PROGRESS
+    if (args.provisioned or args.audio_smoke) and not args.replace_live_root:
+        raise RuntimeError("Private image replaces the expanded live root and logs; pass --replace-live-root")
+    if (args.provisioned or args.audio_smoke) and (image.stat().st_mode & 0o077):
+        raise RuntimeError("Private image must be private (mode 0600)")
     if progress_file.exists():
         previous = json.loads(progress_file.read_text())
         if previous.get("image_sha256") != expected_sha256 or previous.get("fastboot_serial") != SERIAL or previous.get("chunk_size") != CHUNK_SIZE:

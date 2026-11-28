@@ -1,0 +1,12 @@
+[Unit]
+Description=One-time Red1NC Armbian speaker playback check
+After=getty@tty1.service alsa-restore.service sound.target
+ConditionPathExists=!/var/lib/tigerbox/armbian-audio-smoke.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/red1nc-armbian-audio-smoke
+TimeoutStartSec=180
+
+[Install]
+WantedBy=multi-user.target
