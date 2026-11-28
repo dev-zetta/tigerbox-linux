@@ -18,12 +18,19 @@ case "$mode" in
         stage_sha=2cfd272e2a1178a6af5b518e9d838b61d6a5180ebeeeadf7c0280f52e0dda530
         stage_bytes=4270422
         ;;
+    linux-small)
+        # Previously verified Green1 v7 RAM build. Its Green1 CID guard stops
+        # before any Red1NC eMMC mount and exposes the USB shell; <4 MiB.
+        stage="$workspace_root/linux-6.18-ram-boot/evidence/armbian-pid1-2026-11-27/green1-armbian-ram-v7.bin"
+        stage_sha=96e5bfe77a0f86c3865d9f469eee94a4977513c9f00aed18ab1f6c4429bc7388
+        stage_bytes=4021776
+        ;;
     usbplug)
         stage="$workspace_root/.tigerbox-uboot-prototype/rkbin/bin/rk31/rk3128_usbplug_v2.63.bin"
         stage_sha=393045f777b32402a9e3cef2a99345c633479a9fb31d02ddeb0d25e5f4f385c8
         stage_bytes=89954
         ;;
-    *) echo "usage: $0 [linux|usbplug]" >&2; exit 2 ;;
+    *) echo "usage: $0 [linux|linux-small|usbplug]" >&2; exit 2 ;;
 esac
 probe="$repo_root/tmp/red1nc/xrock-transfer-check.so"
 log="$repo_root/tmp/red1nc/recovery-ram-$mode-$(date -u +%Y%m%dT%H%M%SZ).log"
@@ -82,7 +89,7 @@ grep -Fq 'transfer probe: phase complete code=0x471 sent=5938' "$log" || { echo 
 grep -Fq "transfer probe: final code=0x472 sent=$stage_bytes" "$log" || { echo "$mode transfer count missing" >&2; exit 7; }
 
 for ((i=0; i<80; i++)); do
-    if [[ "$mode" == linux ]]; then
+    if [[ "$mode" == linux* ]]; then
         if [[ $(cat "$usb_port/idVendor" 2>/dev/null) == 0525 &&
               $(cat "$usb_port/idProduct" 2>/dev/null) == a4a7 ]]; then
             echo "Linux USB gadget appeared on $usb_port; verify Red1NC CID before reading eMMC"

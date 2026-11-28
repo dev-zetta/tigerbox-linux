@@ -16,7 +16,7 @@ import tty
 
 
 CID = b"15010038475446345206de9c4852a773"
-PORT = Path("/dev/ttyACM1")
+DEFAULT_PORT = Path("/dev/ttyACM1")
 HELPER = Path(__file__).resolve().parents[3] / "tools/usb-serial-command.py"
 
 
@@ -24,7 +24,7 @@ def lines(data: bytes) -> list[bytes]:
     return [line.strip() for line in data.replace(b"\r", b"").splitlines()]
 
 
-def stage(source: Path, target: str, timeout: float) -> None:
+def stage(source: Path, target: str, timeout: float, port: Path) -> None:
     if not re.fullmatch(r"/(?:var/)?tmp/red1nc-[a-z0-9][a-z0-9.-]*", target):
         raise ValueError("Target must be a red1nc-named file in /tmp or /var/tmp")
     size = source.stat().st_size
@@ -36,7 +36,7 @@ def stage(source: Path, target: str, timeout: float) -> None:
     assert spec and spec.loader
     usb = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(usb)
-    identity = usb.run(PORT, "cat /sys/class/block/mmcblk0/device/cid", 20)
+    identity = usb.run(port, "cat /sys/class/block/mmcblk0/device/cid", 20)
     if CID not in lines(identity):
         raise RuntimeError("Connected eMMC CID is not Red1NC")
 
@@ -45,11 +45,11 @@ def stage(source: Path, target: str, timeout: float) -> None:
     done = f"{nonce}_DONE".encode()
     part = target + ".part"
     command = (
-        f"stty raw -echo; printf '%s\\n' '{ready.decode()}'; "
+        f"umask 077; stty raw -echo; printf '%s\\n' '{ready.decode()}'; "
         f"head -c {size} >'{part}'; stty sane; "
         f"printf '%s\\n' '{done.decode()}'; sha256sum '{part}'"
     )
-    fd = os.open(PORT, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
+    fd = os.open(port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
     original = termios.tcgetattr(fd)
     try:
         tty.setraw(fd)
@@ -100,7 +100,7 @@ def stage(source: Path, target: str, timeout: float) -> None:
             pass
         os.close(fd)
 
-    finish = usb.run(PORT, f"mv '{part}' '{target}'; sha256sum '{target}'", 20)
+    finish = usb.run(port, f"mv '{part}' '{target}'; chmod 600 '{target}'; sha256sum '{target}'", 20)
     if expected + b"  " + target.encode() not in lines(finish):
         raise RuntimeError("Final staged file does not match source")
     print(f"Red1NC CID {CID.decode()}; staged {size} bytes to {target}; SHA-256 {expected.decode()}")
@@ -111,8 +111,9 @@ def main() -> None:
     parser.add_argument("source", type=Path)
     parser.add_argument("target")
     parser.add_argument("--timeout", type=float, default=300)
+    parser.add_argument("--port", type=Path, default=DEFAULT_PORT)
     args = parser.parse_args()
-    stage(args.source, args.target, args.timeout)
+    stage(args.source, args.target, args.timeout, args.port)
 
 
 if __name__ == "__main__":

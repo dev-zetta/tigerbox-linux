@@ -12,7 +12,7 @@ RESOURCE = HERE / "red1nc-armbian-v17.resource-4m.img"
 SOURCE = REPO / "boot/green1/control-fdt-preboot-probe.S"
 STAGE = HERE / "red1nc-preboot-scanner-stage.bin"
 FDT_OFFSET = 0x1000
-COMMAND = b"setenv st;fdt addr 0xFFFFFFFF;fdt get addr st /chosen tigerbox,stage;go ${st};fastboot\0"
+COMMAND = b"setenv st;fdt addr 0x64000000;fdt get addr st /chosen tigerbox,stage;go ${st};fastboot\0"
 
 
 def be32(value):
@@ -31,7 +31,7 @@ assert entry.startswith(b"ENTRrk-kernel.dtb\0")
 assert len(control) == expected_size == 82789
 assert control[:4] == b"\xd0\x0d\xfe\xed"
 assert control[0xdc:0xe0] == b"\xf0\x41\x2d\xe9"
-assert COMMAND[21:29] == b"FFFFFFFF"
+assert COMMAND[21:29] == b"64000000"
 
 root = be32(1) + pad(b"\0")
 chosen = be32(1) + pad(b"chosen\0")

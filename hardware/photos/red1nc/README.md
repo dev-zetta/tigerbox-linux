@@ -20,4 +20,6 @@ These images help narrow Wi-Fi, PMIC, and NFC research for a V5 board. They do *
 
 `15682.jpg` records the interrupted root transfer's `Could not mount Armbian read-write` failure. After the full Fastboot sparse transfer, `15692.jpg` records the ext4 online resize and journald boot, `15694.jpg` records the automatic root login, and `15695.jpg` and `15698.jpg` record the Armbian first-run password prompt. The [boot record](../../../docs/red1nc-armbian-boot-2026-11-28.md) distinguishes this successful manually triggered boot from unverified automatic cold boot and host USB access.
 
+`15701.jpg` records a later manually triggered eMMC boot settling at the readable `rk3128-box login:` prompt. Its visible journald message says an uncleanly shut down journal was renamed and replaced. This photo does not prove the shared root password was installed or that Linux boots automatically on cold power-on.
+
 Red1NC's own [factory control DTB](../../factory-dt/red1nc-control.dtb) declares `wifi_chip_type = "rtl8189fs"`, while its photographed package reads `8189FTV`. Green1 and Black1's factory device trees use the same `rtl8189fs` string. The physical SDIO ID and firmware still need verification before Linux Wi-Fi support can be claimed. No Linux Wi-Fi boot on Red1NC has been tested.

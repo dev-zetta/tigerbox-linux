@@ -4,7 +4,6 @@
 import argparse
 import hashlib
 from pathlib import Path
-import re
 import subprocess
 import sys
 
@@ -14,7 +13,7 @@ SERIAL = "ciRj397QhipnJX4ow8apQd"
 RESOURCE = REPO / "boot/red1nc/armbian-v17/red1nc-armbian-v17.resource-4m.img"
 RESOURCE_SHA256 = "3029cbad67136250d14affac15cc761b156e81337ed27e65664edf3aca133645"
 SCANNER = REPO / "boot/red1nc/armbian-v17/red1nc-preboot-scanner-stage.bin"
-SCANNER_SHA256 = "e7596460cda1ec028280f79fd7999d603c967e641acafd1d3ca8575f2fec086f"
+SCANNER_SHA256 = "7d7648333cff543cfb1fe3454dfb13748f4b337974e12c9e3003da2a9ad77baf"
 
 
 def fastboot(*args, timeout=20):
@@ -51,36 +50,25 @@ def verify_device():
     print("Red1NC signed U-Boot Fastboot identity verified", flush=True)
 
 
-def extract_address(output):
-    matches = re.findall(r"preboot=setenv st;fdt addr 0x([0-9A-Fa-f]{8});fdt get addr st /chosen tigerbox,stage;go \$\{st\};fastboot", output)
-    if len(matches) != 1:
-        raise RuntimeError("Could not read one scanner-produced preboot value; no environment write made")
-    address = int(matches[0], 16)
-    if not (0x64000000 <= address < 0x65BF0000 and address % 4 == 0):
-        raise RuntimeError(f"Scanner did not find a valid loaded FDT: 0x{address:08x}; no environment write made")
-    return address
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--activate", action="store_true", help="save the one-sector U-Boot environment after the RAM-only scanner probe")
     args = parser.parse_args()
+    if args.activate:
+        raise RuntimeError("Disabled: Fastboot did not verify the saved environment and cold boot remained in Fastboot; read the raw sector through RAM Linux before another write")
     verify_files()
     verify_device()
     fastboot("stage", str(SCANNER), timeout=30)
     fastboot("oem", "ucmd", "go 0x65bf0000")
     fastboot("oem", "ucmd", "fdt addr 0x65bf1000")
     fastboot("oem", "ucmd", "fdt get value preboot /chosen tigerbox,preboot")
-    address = extract_address(fastboot("oem", "ucmd", "printenv preboot"))
-    print(f"Scanner located Red1NC control FDT at 0x{address:08x}", flush=True)
+    print("RAM scanner and FDT import submitted. This U-Boot does not expose command output through Fastboot; the discovered address cannot be read back here.", flush=True)
     if not args.activate:
         print("Probe only: U-Boot environment was not saved", flush=True)
         return
     fastboot("oem", "ucmd", "setenv bootcmd fastboot")
-    if "bootcmd=fastboot" not in fastboot("oem", "ucmd", "printenv bootcmd"):
-        raise RuntimeError("Fastboot fallback was not retained in RAM; saveenv was not called")
     fastboot("oem", "ucmd", "saveenv", timeout=30)
-    print("Saved U-Boot environment; an automatic U-Boot reset and true cold boot remain to be verified", flush=True)
+    print("U-Boot reported saveenv OKAY. The staged preboot string requests a Fastboot fallback; the saved value and a true cold boot remain to be verified.", flush=True)
 
 
 if __name__ == "__main__":
