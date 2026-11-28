@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# One fresh-connection RAM-only Red1NC probe. Does not read or write eMMC.
+set -euo pipefail
+
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+workspace_root=$(CDPATH= cd -- "$repo_root/.." && pwd)
+usb_port=/sys/bus/usb/devices/3-1
+xrock="$workspace_root/.tigerbox-ram-build.NhuKs2/xrock-50effcef229a7e8ff85fde916e635cdd58fe8c09/xrock"
+ddr="$workspace_root/.tigerbox-uboot-prototype/rkbin/bin/rk31/rk3128_ddr_300MHz_v2.12.bin"
+mode=${1:-linux}
+case "$mode" in
+    linux)
+        stage="$repo_root/boot/red1nc/ram-audio-v17/red1nc-v17-ram-stage.bin"
+        stage_sha=2cfd272e2a1178a6af5b518e9d838b61d6a5180ebeeeadf7c0280f52e0dda530
+        stage_bytes=4270422
+        ;;
+    usbplug)
+        stage="$workspace_root/.tigerbox-uboot-prototype/rkbin/bin/rk31/rk3128_usbplug_v2.63.bin"
+        stage_sha=393045f777b32402a9e3cef2a99345c633479a9fb31d02ddeb0d25e5f4f385c8
+        stage_bytes=89954
+        ;;
+    *) echo "usage: $0 [linux|usbplug]" >&2; exit 2 ;;
+esac
+probe="$repo_root/tmp/red1nc/xrock-transfer-check.so"
+log="$repo_root/tmp/red1nc/recovery-ram-$mode-$(date -u +%Y%m%dT%H%M%SZ).log"
+
+check_usb() {
+    [[ $(cat "$usb_port/idVendor" 2>/dev/null) == 2207 &&
+       $(cat "$usb_port/idProduct" 2>/dev/null) == 310c ]]
+}
+
+[[ -x "$xrock" && -r "$ddr" && -r "$stage" && -r "$probe" ]]
+[[ $(sha256sum "$ddr" | cut -d ' ' -f 1) == 5eb64db4c1f488b3ac0ba1193c8dbd549678bc003c7941578de81181c8b4afe4 ]]
+[[ $(sha256sum "$stage" | cut -d ' ' -f 1) == "$stage_sha" ]]
+check_usb || { echo "Expected Rockchip 2207:310c on direct port 3-1" >&2; exit 2; }
+rockchip_count=0
+for device in /sys/bus/usb/devices/*; do
+    if [[ -r "$device/idVendor" && -r "$device/idProduct" ]] && \
+       [[ $(<"$device/idVendor") == 2207 && $(<"$device/idProduct") == 310c ]]; then
+        rockchip_count=$((rockchip_count + 1))
+    fi
+done
+[[ $rockchip_count == 1 ]] || { echo "Expected exactly one Rockchip USB device" >&2; exit 2; }
+before=$(cat "$usb_port/devnum")
+
+echo "RAM-only Red1NC $mode probe: USB devnum $before; log $log"
+if ! timeout 8s "$xrock" reset maskrom >"$log" 2>&1; then
+    cat "$log"
+    echo "MaskROM software reset failed; stop without another USB command" >&2
+    exit 3
+fi
+
+reenumerated=0
+for ((i=0; i<40; i++)); do
+    if check_usb && [[ $(cat "$usb_port/devnum") != "$before" ]]; then
+        reenumerated=1
+        break
+    fi
+    sleep 0.25
+done
+if [[ $reenumerated != 1 ]]; then
+    echo "MaskROM did not re-enumerate on port 3-1; stop" >&2
+    exit 4
+fi
+maskrom_devnum=$(cat "$usb_port/devnum")
+
+if ! timeout 70s env LD_PRELOAD="$probe" "$xrock" extra maskrom \
+    --rc4 on --sram "$ddr" --delay 1000 --dram "$stage" --delay 500 >>"$log" 2>&1; then
+    cat "$log"
+    echo "Bounded RAM upload failed; do not infer a Linux boot" >&2
+    exit 5
+fi
+cat "$log"
+grep -Fq 'transfer probe: phase complete code=0x471 sent=5938' "$log" || { echo "DDR transfer count missing" >&2; exit 6; }
+grep -Fq "transfer probe: final code=0x472 sent=$stage_bytes" "$log" || { echo "$mode transfer count missing" >&2; exit 7; }
+
+for ((i=0; i<80; i++)); do
+    if [[ "$mode" == linux ]]; then
+        if [[ $(cat "$usb_port/idVendor" 2>/dev/null) == 0525 &&
+              $(cat "$usb_port/idProduct" 2>/dev/null) == a4a7 ]]; then
+            echo "Linux USB gadget appeared on port 3-1; verify Red1NC CID before reading eMMC"
+            exit 0
+        fi
+    elif check_usb && [[ $(cat "$usb_port/devnum") != "$maskrom_devnum" ]]; then
+        echo "USBplug re-enumerated Rockchip USB on port 3-1; try one read-only sector request"
+        exit 0
+    fi
+    sleep 0.25
+done
+echo "Full RAM transfer reported, but $mode USB did not appear; stop" >&2
+exit 8
