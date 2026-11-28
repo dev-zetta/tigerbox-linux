@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage a reversible Red1NC U-Boot preboot retry through signed Fastboot."""
+"""Inspect the archived Red1NC two-address preboot attempt without activating it."""
 
 import argparse
 import hashlib
@@ -68,8 +68,10 @@ def verify_identity():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--activate", action="store_true", help="import and save the staged preboot command in U-Boot")
+    parser.add_argument("--activate", action="store_true", help="disabled: direct-address preboot caused a logo reset loop")
     args = parser.parse_args()
+    if args.activate:
+        raise RuntimeError("Disabled: direct-address preboot looped on Red1NC; use the documented Fastboot recovery state")
     saved = SAVED_ENV.read_bytes()
     if len(saved) != 512 or hashlib.sha256(saved).hexdigest() != SAVED_ENV_SHA256:
         raise RuntimeError("Saved Red1NC environment is missing or changed")
